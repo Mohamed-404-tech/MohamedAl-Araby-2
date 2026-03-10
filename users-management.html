@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إدارة المستخدمين - نظام إدارة المكتبة</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="modern.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-container">
+            <div class="dropdown-menu">
+                <button class="dropdown-btn" onclick="toggleDropdown()">☰ القائمة الرئيسية</button>
+                <div class="dropdown-content" id="dropdownContent">
+                    <div class="dropdown-section">
+                        <div class="dropdown-user-info">
+                            <div class="dropdown-user-name" id="dropdownUserName">جاري التحميل...</div>
+                            <div class="dropdown-user-role" id="dropdownUserRole">المستخدم</div>
+                        </div>
+                    </div>
+
+                    <div class="dropdown-divider"></div>
+
+                    <div class="dropdown-section">
+                        <div class="dropdown-title">📚 الأقسام الرئيسية</div>
+                        <ul class="dropdown-links">
+                            <li><a href="index.html">🏠 الرئيسية</a></li>
+                            <li><a href="cashier.html">💳 الكاشير</a></li>
+                            <li><a href="inventory.html">📦 المخزون</a></li>
+                            <li><a href="categories.html">🏷️ الأصناف</a></li>
+                            <li><a href="reports.html">📊 التقارير</a></li>
+                            <li><a href="holidays.html">🏖️ الإجازات</a></li>
+                        </ul>
+                    </div>
+
+                    <div class="dropdown-section">
+                        <div class="dropdown-title">⚙️ الإدارة والتحكم</div>
+                        <ul class="dropdown-links">
+                            <li><a href="admin-dashboard.html">⚙️ لوحة المتابعة</a></li>
+                            <li><a href="users-management.html">👥 إدارة المستخدمين</a></li>
+                            <li><a href="permissions.html">🔐 الصلاحيات</a></li>
+                            <li><a href="performance.html">📈 أداء الموظفين</a></li>
+                        </ul>
+                    </div>
+
+                    <div class="dropdown-divider"></div>
+
+                    <div class="dropdown-section">
+                        <a href="#" onclick="logout(event)" class="dropdown-logout">تسجيل الخروج</a>
+                    </div>
+                </div>
+            </div>
+            <div class="navbar-brand">👥 إدارة المستخدمين</div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="management-page">
+            <div class="page-header">
+                <h1>إدارة المستخدمين والموظفين</h1>
+                <button onclick="openUserForm()" class="btn btn-primary">+ إضافة مستخدم</button>
+            </div>
+
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>اسم المستخدم</th>
+                        <th>الاسم الكامل</th>
+                        <th>البريد الإلكتروني</th>
+                        <th>الدور</th>
+                        <th>الحالة</th>
+                        <th>آخر دخول</th>
+                        <th>الإجراءات</th>
+                    </tr>
+                </thead>
+                <tbody id="usersBody">
+                    <tr><td colspan="7" style="text-align: center;">جاري التحميل...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Modal للإضافة/التعديل -->
+    <div id="userModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeUserForm()">&times;</span>
+            <h2 id="userFormTitle">إضافة مستخدم جديد</h2>
+            <form id="userForm" onsubmit="saveUser(event)">
+                <input type="hidden" id="userId">
+                <div class="form-group">
+                    <label>اسم المستخدم</label>
+                    <input type="text" id="username" required placeholder="أدخل اسم المستخدم">
+                </div>
+                <div class="form-group">
+                    <label>الاسم الكامل</label>
+                    <input type="text" id="fullName" required placeholder="أدخل الاسم الكامل">
+                </div>
+                <div class="form-group">
+                    <label>البريد الإلكتروني</label>
+                    <input type="email" id="email" required placeholder="أدخل البريد الإلكتروني">
+                </div>
+                <div class="form-group">
+                    <label>كلمة المرور</label>
+                    <input type="password" id="password" placeholder="أدخل كلمة المرور">
+                </div>
+                <div class="form-group">
+                    <label>الدور</label>
+                    <select id="role" required>
+                        <option value="">اختر الدور</option>
+                        <option value="admin">مسؤول النظام</option>
+                        <option value="cashier">صراف</option>
+                        <option value="warehouse_manager">مدير مخزون</option>
+                        <option value="employee">موظف</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>الحالة</label>
+                    <select id="status" required>
+                        <option value="active">نشط</option>
+                        <option value="inactive">غير نشط</option>
+                    </select>
+                </div>
+                <div class="form-buttons">
+                    <button type="submit" class="btn btn-success">حفظ</button>
+                    <button type="button" onclick="closeUserForm()" class="btn btn-secondary">إلغاء</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <p>&copy; 2026 نظام إدارة المكتبة - جميع الحقوق محفوظة</p>
+    </footer>
+
+    <script src="app.js"></script>
+    <script src="storage.js"></script>
+    <script src="lang.js"></script>
+    <script src="auth.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            checkPageAccess(['manage_users']);
+            addUserBar();
+            loadUsers();
+        });
+
+        function loadUsers() {
+            const users = JSON.parse(localStorage.getItem('users')) || [];
+            const tbody = document.getElementById('usersBody');
+            tbody.innerHTML = '';
+
+            if (users.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align: center;">لا يوجد مستخدمين</td></tr>';
+                return;
+            }
+
+            users.forEach(user => {
+                const lastLogin = user.lastLogin ? new Date(user.lastLogin).toLocaleString('ar-SA') : '-';
+                const roleLabel = getRoleLabel(user.role);
+
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${user.username}</td>
+                    <td>${user.fullName}</td>
+                    <td>${user.email}</td>
+                    <td>${roleLabel}</td>
+                    <td>
+                        <span class="status ${user.status === 'active' ? 'status-ok' : 'status-danger'}">
+                            ${user.status === 'active' ? '✓ نشط' : '✗ غير نشط'}
+                        </span>
+                    </td>
+                    <td>${lastLogin}</td>
+                    <td>
+                        <button onclick="editUser('${user.id}')" class="btn btn-small btn-primary">✏️ تعديل</button>
+                        <button onclick="deleteUser('${user.id}')" class="btn btn-small btn-danger">🗑️ حذف</button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function openUserForm() {
+            document.getElementById('userId').value = '';
+            document.getElementById('userForm').reset();
+            document.getElementById('userFormTitle').textContent = 'إضافة مستخدم جديد';
+            document.getElementById('userModal').style.display = 'block';
+        }
+
+        function editUser(id) {
+            const users = JSON.parse(localStorage.getItem('users')) || [];
+            const user = users.find(u => u.id === id);
+
+            if (user) {
+                document.getElementById('userId').value = user.id;
+                document.getElementById('username').value = user.username;
+                document.getElementById('fullName').value = user.fullName;
+                document.getElementById('email').value = user.email;
+                document.getElementById('role').value = user.role;
+                document.getElementById('status').value = user.status;
+                document.getElementById('userFormTitle').textContent = 'تعديل المستخدم';
+                document.getElementById('userModal').style.display = 'block';
+            }
+        }
+
+        function saveUser(e) {
+            e.preventDefault();
+            
+            const userId = document.getElementById('userId').value;
+            const formData = {
+                username: document.getElementById('username').value,
+                fullName: document.getElementById('fullName').value,
+                email: document.getElementById('email').value,
+                role: document.getElementById('role').value,
+                status: document.getElementById('status').value
+            };
+
+            const password = document.getElementById('password').value;
+            if (password) {
+                formData.password = password;
+            }
+
+            let users = JSON.parse(localStorage.getItem('users')) || [];
+
+            if (userId) {
+                const user = users.find(u => u.id === userId);
+                if (user) {
+                    Object.assign(user, formData);
+                    logActivity('edit_user', `تعديل بيانات المستخدم ${formData.fullName}`, { userId });
+                }
+            } else {
+                // التحقق من عدم تكرار اسم المستخدم
+                if (users.find(u => u.username === formData.username)) {
+                    alert('❌ اسم المستخدم موجود بالفعل');
+                    return;
+                }
+
+                const defaultPassword = formData.username + '123';
+                users.push({
+                    id: Date.now().toString(),
+                    ...formData,
+                    password: password || defaultPassword,
+                    dateCreated: new Date().toISOString(),
+                    lastLogin: null
+                });
+                logActivity('add_user', `إضافة مستخدم جديد: ${formData.fullName}`, { userId: users[users.length - 1].id });
+            }
+
+            localStorage.setItem('users', JSON.stringify(users));
+            closeUserForm();
+            loadUsers();
+            alert('✓ تم حفظ بيانات المستخدم بنجاح');
+        }
+
+        function deleteUser(id) {
+            const users = JSON.parse(localStorage.getItem('users')) || [];
+            const user = users.find(u => u.id === id);
+
+            if (!user) return;
+
+            // لا يمكن حذف المسؤول الأساسي
+            if (user.username === 'admin') {
+                alert('❌ لا يمكن حذف حساب المسؤول الأساسي');
+                return;
+            }
+
+            if (confirm(`هل أنت متأكد من حذف المستخدم ${user.fullName}؟`)) {
+                const filtered = users.filter(u => u.id !== id);
+                localStorage.setItem('users', JSON.stringify(filtered));
+                logActivity('delete_user', `حذف المستخدم: ${user.fullName}`, { userId: id });
+                loadUsers();
+                alert('✓ تم حذف المستخدم بنجاح');
+            }
+        }
+
+        function closeUserForm() {
+            document.getElementById('userModal').style.display = 'none';
+        }
+
+        window.onclick = function(event) {
+            const modal = document.getElementById('userModal');
+            if (event.target == modal) {
+                modal.style.display = 'none';
+            }
+        }
+    </script>
+</body>
+</html>

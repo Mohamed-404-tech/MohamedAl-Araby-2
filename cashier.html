@@ -1,0 +1,1354 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الكاشير - نظام إدارة المكتبة</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="modern.css">
+    <style>
+        .cashier-container {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+            padding: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .search-section, .products-section, .cart-section, .payment-section, .summary-section {
+            background: rgba(26, 31, 54, 0.6);
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+            border: 1px solid rgba(99, 102, 241, 0.2);
+        }
+
+        .search-section h2,
+        .products-section h2,
+        .cart-section h2,
+        .payment-section h2,
+        .summary-section h2 {
+            margin-top: 0;
+            margin-bottom: 1rem;
+            color: var(--dark-text);
+            border-bottom: 2px solid var(--primary-color);
+            padding-bottom: 0.5rem;
+            font-size: 1.3rem;
+        }
+
+        .summary-section {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.15) 0%, rgba(124, 58, 237, 0.15) 100%);
+            border: 2px solid rgba(102, 126, 234, 0.3);
+        }
+
+
+
+        .search-input {
+            width: 100%;
+            padding: 0.8rem;
+            border: 2px solid rgba(99, 102, 241, 0.2);
+            border-radius: 6px;
+            font-size: 1rem;
+            margin-bottom: 1rem;
+            background-color: rgba(10, 14, 39, 0.5);
+            color: var(--dark-text);
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        .search-results {
+            max-height: 300px;
+            overflow-y: auto;
+            margin-bottom: 1rem;
+        }
+
+        .search-result-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.8rem;
+            background: rgba(26, 31, 54, 0.5);
+            margin-bottom: 0.5rem;
+            border-radius: 6px;
+        }
+
+        .products-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 1rem;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        .product-item {
+            background: rgba(26, 31, 54, 0.5);
+            padding: 1rem;
+            border-radius: 6px;
+            border-left: 4px solid var(--primary-color);
+        }
+
+        .product-info h4 {
+            margin: 0 0 0.5rem 0;
+            color: var(--dark-text);
+        }
+
+        .product-info p {
+            margin: 0.3rem 0;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .price {
+            color: #27ae60;
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        .cart-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 1rem;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .cart-table th, .cart-table td {
+            padding: 0.8rem;
+            text-align: right;
+            border-bottom: 1px solid rgba(99, 102, 241, 0.2);
+        }
+
+        .cart-table th {
+            background: var(--primary-color);
+            color: white;
+            font-weight: 600;
+        }
+
+        .qty-input {
+            width: 60px;
+            padding: 0.4rem;
+            border: 1px solid rgba(99, 102, 241, 0.2);
+            border-radius: 4px;
+            background-color: rgba(10, 14, 39, 0.5);
+            color: var(--dark-text);
+        }
+
+        .summary {
+            background: rgba(26, 31, 54, 0.5);
+            padding: 1rem;
+            border-radius: 6px;
+            margin-bottom: 1rem;
+        }
+
+        .summary-line {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.6rem 0;
+            border-bottom: 1px solid rgba(99, 102, 241, 0.2);
+        }
+
+        .summary-line.total {
+            border: none;
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: var(--success-color);
+        }
+
+        .payment-inputs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .input-field {
+            padding: 0.8rem;
+            border: 2px solid rgba(99, 102, 241, 0.2);
+            border-radius: 6px;
+            font-size: 0.9rem;
+            background-color: rgba(10, 14, 39, 0.5);
+            color: var(--dark-text);
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        .btn {
+            padding: 0.8rem 1.5rem;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+        }
+
+        .btn-success {
+            background: var(--success-color);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: var(--success-dark);
+        }
+
+        .btn-danger {
+            background: var(--danger-color);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: var(--danger-dark);
+        }
+
+        .btn-secondary {
+            background: #95a5a6;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #7f8c8d;
+        }
+
+        .btn-small {
+            padding: 0.5rem 1rem;
+            font-size: 0.85rem;
+        }
+
+        .btn-full {
+            width: 100%;
+            margin-bottom: 0.5rem;
+        }
+
+        .payment-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .payment-option {
+            padding: 0.8rem;
+            border: 2px solid rgba(99, 102, 241, 0.2);
+            background: rgba(26, 31, 54, 0.4);
+            border-radius: 6px;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.3s;
+            color: var(--dark-text);
+        }
+
+        .payment-option.active {
+            border-color: var(--primary-color);
+            background: rgba(124, 58, 237, 0.15);
+            font-weight: 600;
+            color: var(--primary-light);
+        }
+
+        .coupon-section {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .coupon-input {
+            flex: 1;
+            padding: 0.8rem;
+            border: 2px solid #ecf0f1;
+            border-radius: 6px;
+        }
+
+        .coupon-btn {
+            padding: 0.8rem 1.5rem;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .notes-section {
+            margin-bottom: 1rem;
+        }
+
+        .notes-section textarea {
+            width: 100%;
+            padding: 0.8rem;
+            border: 2px solid #ecf0f1;
+            border-radius: 6px;
+            resize: vertical;
+            min-height: 60px;
+            font-size: 0.9rem;
+        }
+
+        .recent-sales {
+            max-height: 200px;
+            overflow-y: auto;
+            border: 1px solid #ecf0f1;
+            border-radius: 6px;
+        }
+
+        .recent-sale-item {
+            padding: 0.8rem;
+            border-bottom: 1px solid #ecf0f1;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .recent-sale-item:hover {
+            background: #f8f9fa;
+        }
+
+        .recent-sale-item small {
+            display: block;
+            color: #999;
+            font-size: 0.8rem;
+            margin-top: 0.3rem;
+        }
+
+        .auto-save-indicator {
+            font-size: 0.8rem;
+            color: #999;
+            text-align: center;
+            padding: 0.5rem;
+        }
+
+        .auto-save-indicator.saved {
+            color: #27ae60;
+        }
+
+        @media (max-width: 1024px) {
+            .products-list {
+                grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            }
+
+            .payment-inputs {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-container">
+            <div class="dropdown-menu">
+                <button class="dropdown-btn" onclick="toggleDropdown()">☰ القائمة الرئيسية</button>
+                <div class="dropdown-content" id="dropdownContent">
+                    <div class="dropdown-section">
+                        <div class="dropdown-user-info">
+                            <div class="dropdown-user-name" id="dropdownUserName">جاري التحميل...</div>
+                            <div class="dropdown-user-role" id="dropdownUserRole">المستخدم</div>
+                        </div>
+                    </div>
+
+                    <div class="dropdown-divider"></div>
+
+                    <div class="dropdown-section">
+                        <div class="dropdown-title">📚 الأقسام الرئيسية</div>
+                        <ul class="dropdown-links">
+                            <li><a href="index.html">🏠 الرئيسية</a></li>
+                            <li><a href="manage-accounts.html">👥 إدارة الحسابات</a></li>
+                            <li><a href="cashier.html">💳 الكاشير</a></li>
+                            <li><a href="inventory.html">📦 المخزون</a></li>
+                            <li><a href="categories.html">🏷️ الأصناف</a></li>
+                        </ul>
+                    </div>
+
+                    <div class="dropdown-section">
+                        <div class="dropdown-title">📊 التقارير والإدارة</div>
+                        <ul class="dropdown-links">
+                            <li><a href="reports.html">📊 التقارير</a></li>
+                            <li><a href="holidays.html">🏖️ الإجازات</a></li>
+                        </ul>
+                    </div>
+
+                    <div class="dropdown-divider"></div>
+
+                    <div class="dropdown-section">
+                        <a href="#" onclick="logout(event)" class="dropdown-logout">تسجيل الخروج</a>
+                    </div>
+                </div>
+            </div>
+            <div class="navbar-brand">📚 متجر التعليم</div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="cashier-container">
+            <!-- 1. Search Section -->
+            <div class="search-section">
+                <h2>🔍 البحث عن المنتج</h2>
+                <input type="text" id="searchInput" placeholder="ابحث برقم الكتاب أو الاسم..." class="search-input">
+                <div id="searchResults" class="search-results"></div>
+            </div>
+
+            <!-- 2. Summary Section - في الأعلى للعرض السريع -->
+            <div class="summary-section">
+                <h2>📊 ملخص الفاتورة الحالية</h2>
+                <div class="summary">
+                    <div class="summary-line">
+                        <span>عدد المنتجات:</span>
+                        <span id="itemCount">0</span>
+                    </div>
+                    <div class="summary-line">
+                        <span>الإجمالي الفرعي:</span>
+                        <span id="subtotal">0 ج.م</span>
+                    </div>
+                    <div class="summary-line">
+                        <label>
+                            <input type="checkbox" id="taxCheckbox" onchange="updateCart()">
+                            الضريبة (14%):
+                        </label>
+                        <span id="tax">0 ج.م</span>
+                    </div>
+                    <div class="summary-line">
+                        <span>الخصم الفعلي:</span>
+                        <span id="manualDiscountDisplay">0 ج.م</span>
+                    </div>
+                    <div class="summary-line">
+                        <span>خصم الكوبون:</span>
+                        <span id="couponDiscountDisplay">0 ج.م</span>
+                    </div>
+                    <div class="summary-line" id="phantomDiscountLine" style="display: none;">
+                        <span>👻 الخصم الوهمي (عرض فقط):</span>
+                        <span id="phantomDiscountDisplay">0 ج.م</span>
+                    </div>
+                    <div class="summary-line total">
+                        <span>الإجمالي النهائي:</span>
+                        <span id="total">0 ج.م</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. Cart Section -->
+            <div class="cart-section">
+                <h2>🛒 سلة البيع</h2>
+                <div style="overflow-x: auto;">
+                    <table class="cart-table">
+                        <thead>
+                            <tr>
+                                <th>المنتج</th>
+                                <th>السعر</th>
+                                <th>الكمية</th>
+                                <th>الإجمالي</th>
+                                <th>حذف</th>
+                            </tr>
+                        </thead>
+                        <tbody id="cartBody">
+                            <tr><td colspan="5" style="text-align: center; padding: 2rem;">🛍️ السلة فارغة - ابدأ بالبحث عن منتجات</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 4. Products Section -->
+            <div class="products-section">
+                <h2>📦 المنتجات المتاحة</h2>
+                <div id="productsList" class="products-list"></div>
+            </div>
+
+            <!-- 5. Payment & Discount Section -->
+            <div class="payment-section">
+                <h2>💳 طرق الدفع والخصومات</h2>
+                
+                <h3 style="margin-top: 1.5rem; color: var(--dark-text);">اختر طريقة الدفع</h3>
+                <div class="payment-options" id="paymentOptions">
+                    <div class="payment-option active" data-method="cash" onclick="selectPaymentMethod('cash')">💵 نقدي</div>
+                    <div class="payment-option" data-method="card" onclick="selectPaymentMethod('card')">💳 بطاقة ائتمان</div>
+                    <div class="payment-option" data-method="transfer" onclick="selectPaymentMethod('transfer')">🏦 تحويل بنكي</div>
+                    <div class="payment-option" data-method="installment" onclick="selectPaymentMethod('installment')">📅 تقسيط</div>
+                </div>
+
+                <h3 style="margin-top: 1.5rem; color: var(--dark-text);">كود الخصم</h3>
+                <div class="coupon-section">
+                    <input type="text" id="couponInput" placeholder="أدخل كود الخصم..." class="coupon-input">
+                    <button onclick="applyCoupon()" class="coupon-btn">✓ تطبيق</button>
+                </div>
+
+                <h3 style="margin-top: 1.5rem; color: var(--dark-text);">الخصومات</h3>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                    <div>
+                        <label style="color: var(--dark-text); font-size: 0.9rem;">💰 الخصم الفعلي (ج.م)</label>
+                        <input type="number" id="discountInput" placeholder="الخصم الحقيقي" class="input-field" min="0" onchange="updateCart()">
+                    </div>
+                    <div>
+                        <label style="color: var(--dark-text); font-size: 0.9rem;">👻 الخصم الوهمي (%)</label>
+                        <div style="display: flex; gap: 0.5rem;">
+                            <input type="number" id="phantomDiscountInput" placeholder="خصم وهمي" class="input-field" min="0" max="100" onchange="updateCart()" title="خصم يعرض للعميل فقط بدون تأثير على الدخل" style="flex: 1;">
+                            <button onclick="clearPhantomDiscount()" class="btn btn-danger" style="padding: 0.8rem 1rem;">✕</button>
+                        </div>
+                    </div>
+                </div>
+
+                <h3 style="margin-top: 1.5rem; color: var(--dark-text);">معلومات العميل</h3>
+                <input type="text" id="customerName" placeholder="اسم العميل (اختياري)" class="input-field">
+
+                <div class="notes-section">
+                    <h3>📝 ملاحظات</h3>
+                    <textarea id="invoiceNotes" placeholder="أضف ملاحظات على الفاتورة..."></textarea>
+                </div>
+
+                <div class="auto-save-indicator" id="autoSaveIndicator">
+                    ⏱️ الحفظ التلقائي - آخر تحديث الآن
+                </div>
+            </div>
+
+            <!-- 6. Action Buttons -->
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+                <button id="completeBtn" onclick="completeSale()" class="btn btn-success btn-full">
+                    💾 إتمام البيع وحفظ الفاتورة
+                </button>
+                <button onclick="printLastInvoice()" class="btn btn-secondary btn-full">
+                    🖨️ طباعة الفاتورة
+                </button>
+                <button onclick="reloadLastCart()" class="btn btn-secondary btn-full">
+                    ↻ استرجاع آخر سلة
+                </button>
+                <button onclick="togglePhantomDiscount()" class="btn btn-secondary btn-full" title="تجاهل/إظهار الخصم الوهمي">
+                    👻 تجاهل الخصم الوهمي
+                </button>
+                <button onclick="processReturn()" class="btn btn-warning btn-full">
+                    ↩️ مرتجع من فاتورة
+                </button>
+                <button id="clearBtn" onclick="clearCart()" class="btn btn-danger btn-full">
+                    🗑️ مسح السلة
+                </button>
+            </div>
+
+            <!-- 7. Recent Sales -->
+            <div class="payment-section">
+                <h2>📋 آخر المبيعات والبحث عن الفاتورة</h2>
+                
+                <div style="margin-bottom: 1rem;">
+                    <h3 style="margin-bottom: 0.5rem; color: var(--dark-text);">🔎 البحث عن فاتورة سابقة</h3>
+                    <div style="display: flex; gap: 0.5rem;">
+                        <input type="number" id="invoiceCodeSearchInput" placeholder="أدخل رقم الفاتورة (1-999999)..." class="input-field" style="flex: 1;">
+                        <button onclick="searchInvoiceByCode()" class="btn btn-primary">🔍 بحث</button>
+                    </div>
+                    <div id="invoiceSearchResult" style="margin-top: 0.5rem;"></div>
+                </div>
+                
+                <h3 style="color: var(--dark-text);">📊 آخر 5 مبيعات</h3>
+                <div class="recent-sales" id="recentSalesList">
+                    <div style="padding: 1rem; text-align: center; color: #999;">📭 لا توجد مبيعات حديثة</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <p>&copy; 2026 نظام إدارة المكتبة - جميع الحقوق محفوظة</p>
+    </footer>
+
+    <script src="app.js"></script>
+    <script src="storage.js"></script>
+    <script src="lang.js"></script>
+    <script src="auth.js"></script>
+    <script>
+        let cart = [];
+        let selectedPaymentMethod = 'cash';
+        let appliedCouponDiscount = 0;
+        let autoSaveInterval;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            checkPageAccess(['make_sales', 'view_inventory']);
+            addUserBar();
+            loadProducts();
+            setupSearchListener();
+            setupCartListeners();
+            loadRecentSales();
+            loadLastCart();
+            setupAutoSave();
+            
+            // اختصار F10 لحفظ الفاتورة بسرعة
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'F10') {
+                    e.preventDefault();
+                    handleF10Save();
+                }
+            });
+        });
+
+        function clearPhantomDiscount() {
+            document.getElementById('phantomDiscountInput').value = '';
+            updateCart();
+        }
+
+        function togglePhantomDiscount() {
+            const input = document.getElementById('phantomDiscountInput');
+            if (input.value) {
+                input.dataset.savedValue = input.value;
+                input.value = '';
+                alert('تم تجاهل الخصم الوهمي');
+            } else if (input.dataset.savedValue) {
+                input.value = input.dataset.savedValue;
+                alert('تم إعادة تفعيل الخصم الوهمي');
+            } else {
+                alert('لا يوجد خصم وهمي محفوظ');
+            }
+            updateCart();
+        }
+
+        function processReturn() {
+            const invoices = JSON.parse(localStorage.getItem('invoices')) || [];
+            if (invoices.length === 0) {
+                alert('❌ لا توجد فاتورات للمراجعة');
+                return;
+            }
+
+            const returnCode = prompt('أدخل رقم الفاتورة المراد عمل مرتجع منها:');
+            if (!returnCode) return;
+
+            const foundInvoice = invoices.find(inv => inv.code === parseInt(returnCode));
+            if (!foundInvoice) {
+                alert('❌ لم يتم العثور على الفاتورة');
+                return;
+            }
+
+            if (confirm(`هل تريد عمل مرتجع من الفاتورة ${foundInvoice.code}?\nالعميل: ${foundInvoice.customerName}\nالمبلغ: ${foundInvoice.totalPrice.toFixed(2)} ج.م`)) {
+                // إنشاء عملية مرتجع
+                const returnInvoice = {
+                    id: 'RET-' + Date.now(),
+                    code: 'MRT-' + Math.floor(Math.random() * 999999) + 1,
+                    date: new Date().toISOString(),
+                    originalInvoiceCode: foundInvoice.code,
+                    originalInvoiceId: foundInvoice.id,
+                    itemsDetail: JSON.parse(JSON.stringify(foundInvoice.itemsDetail)),
+                    subtotal: foundInvoice.subtotal,
+                    tax: foundInvoice.tax,
+                    includeTax: foundInvoice.includeTax,
+                    discount: foundInvoice.discount,
+                    phantomDiscount: foundInvoice.phantomDiscount,
+                    couponDiscount: foundInvoice.couponDiscount,
+                    totalPrice: foundInvoice.totalPrice,
+                    customerName: foundInvoice.customerName,
+                    cashier: getCurrentUser().fullName,
+                    paymentMethod: foundInvoice.paymentMethod,
+                    notes: 'مرتجع من فاتورة ' + foundInvoice.code,
+                    type: 'return'
+                };
+
+                let allInvoices = JSON.parse(localStorage.getItem('invoices')) || [];
+                allInvoices.push(returnInvoice);
+                localStorage.setItem('invoices', JSON.stringify(allInvoices));
+
+                // إعادة المخزون
+                let items = JSON.parse(localStorage.getItem('items')) || [];
+                foundInvoice.itemsDetail.forEach(cartItem => {
+                    const item = items.find(i => i.id === cartItem.id);
+                    if (item) {
+                        item.quantity += cartItem.quantity;
+                    }
+                });
+                localStorage.setItem('items', JSON.stringify(items));
+
+                // تسجيل النشاط
+                logActivity('make_return', `مرتجع من فاتورة: ${foundInvoice.code}`, { originalCode: foundInvoice.code, returnCode: returnInvoice.code, total: foundInvoice.totalPrice });
+
+                alert('✅ تم عمل مرتجع بنجاح!\n📋 رقم المرتجع: ' + returnInvoice.code);
+                loadRecentSales();
+            }
+        }
+
+        function setupAutoSave() {
+            // حفظ تلقائي كل 30 ثانية
+            autoSaveInterval = setInterval(() => {
+                if (cart.length > 0) {
+                    localStorage.setItem('currentCart', JSON.stringify({
+                        items: cart,
+                        customerName: document.getElementById('customerName').value,
+                        discount: document.getElementById('discountInput').value,
+                        notes: document.getElementById('invoiceNotes').value,
+                        tax: document.getElementById('taxCheckbox').checked,
+                        timestamp: new Date().toISOString()
+                    }));
+                    
+                    const indicator = document.getElementById('autoSaveIndicator');
+                    indicator.classList.add('saved');
+                    indicator.textContent = '✓ تم الحفظ التلقائي - ' + new Date().toLocaleTimeString('ar-SA');
+                    setTimeout(() => { indicator.classList.remove('saved'); }, 2000);
+                }
+            }, 30000);
+        }
+
+        function loadLastCart() {
+            const saved = JSON.parse(localStorage.getItem('currentCart'));
+            if (saved && saved.items && saved.items.length > 0) {
+                cart = saved.items;
+                document.getElementById('customerName').value = saved.customerName || '';
+                document.getElementById('discountInput').value = saved.discount || '';
+                document.getElementById('invoiceNotes').value = saved.notes || '';
+                document.getElementById('taxCheckbox').checked = saved.tax || false;
+                updateCart();
+            }
+        }
+
+        function reloadLastCart() {
+            if (confirm('هل تريد استرجاع آخر سلة محفوظة؟')) {
+                loadLastCart();
+                alert('✓ تم استرجاع آخر سلة');
+            }
+        }
+
+        function selectPaymentMethod(method) {
+            selectedPaymentMethod = method;
+            document.querySelectorAll('.payment-option').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            document.querySelector(`[data-method="${method}"]`).classList.add('active');
+        }
+
+        function applyCoupon() {
+            const couponCode = document.getElementById('couponInput').value.trim();
+            if (!couponCode) {
+                alert('الرجاء إدخال كود الخصم');
+                return;
+            }
+
+            const coupons = JSON.parse(localStorage.getItem('coupons')) || [];
+            const coupon = coupons.find(c => c.code === couponCode && c.active);
+
+            if (!coupon) {
+                alert('❌ كود الخصم غير صحيح أو منتهي الصلاحية');
+                return;
+            }
+
+            // تحقق من تاريخ انتهاء الصلاحية
+            if (coupon.expiryDate && new Date(coupon.expiryDate) < new Date()) {
+                alert('❌ انتهت صلاحية هذا الكود');
+                return;
+            }
+
+            // تحقق من الحد الأدنى
+            const subtotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            if (coupon.minAmount && subtotal < coupon.minAmount) {
+                alert(`❌ الحد الأدنى للشراء هو ${coupon.minAmount} ج.م`);
+                return;
+            }
+
+            // حساب الخصم
+            if (coupon.type === 'percentage') {
+                appliedCouponDiscount = (subtotal * coupon.value) / 100;
+            } else {
+                appliedCouponDiscount = coupon.value;
+            }
+
+            alert(`✓ تم تطبيق الخصم: ${appliedCouponDiscount.toFixed(2)} ج.م`);
+            updateCart();
+        }
+
+        function loadProducts() {
+            const items = JSON.parse(localStorage.getItem('items')) || [];
+            const productsList = document.getElementById('productsList');
+            productsList.innerHTML = '';
+
+            if (items.length === 0) {
+                productsList.innerHTML = '<p style="text-align: center; padding: 20px;">لا توجد منتجات متاحة</p>';
+                return;
+            }
+
+            items.forEach(item => {
+                if (item.quantity > 0) {
+                    const div = document.createElement('div');
+                    div.className = 'product-item';
+                    div.innerHTML = `
+                        <div class="product-info">
+                            <h4>${item.name}</h4>
+                            <p>الرقم: ${item.code}</p>
+                            <p>الفئة: ${item.category || 'غير محدد'}</p>
+                            <p>المتبقي: ${item.quantity}</p>
+                            <p class="price">${item.price} ج.م</p>
+                        </div>
+                        <button onclick="addToCart('${item.id}', '${item.name}', ${item.price}, ${item.quantity})" class="btn btn-small btn-primary">
+                            + إضافة
+                        </button>
+                    `;
+                    productsList.appendChild(div);
+                }
+            });
+        }
+
+        function setupSearchListener() {
+            const searchInput = document.getElementById('searchInput');
+            searchInput.addEventListener('input', (e) => {
+                const query = e.target.value.toLowerCase();
+                const items = JSON.parse(localStorage.getItem('items')) || [];
+                const resultsDiv = document.getElementById('searchResults');
+
+                if (query.length === 0) {
+                    resultsDiv.innerHTML = '';
+                    return;
+                }
+
+                const filtered = items.filter(item =>
+                    item.name.toLowerCase().includes(query) ||
+                    item.code.toLowerCase().includes(query)
+                );
+
+                resultsDiv.innerHTML = '';
+                filtered.forEach(item => {
+                    if (item.quantity > 0) {
+                        // عرض النتائج بنفس أسلوب المنتجات الكاملة
+                        const div = document.createElement('div');
+                        div.className = 'product-item';
+                        div.style.marginBottom = '0.8rem';
+                        div.innerHTML = `
+                            <div class="product-info">
+                                <h4>${item.name}</h4>
+                                <p>الرقم: ${item.code}</p>
+                                <p>الفئة: ${item.category || 'غير محدد'}</p>
+                                <p>المتبقي: ${item.quantity}</p>
+                                <p class="price">${item.price} ج.م</p>
+                            </div>
+                            <button onclick="addToCart('${item.id}', '${item.name}', ${item.price}, ${item.quantity})" class="btn btn-small btn-primary">
+                                + إضافة
+                            </button>
+                        `;
+                        resultsDiv.appendChild(div);
+                    }
+                });
+            });
+        }
+
+        function addToCart(id, name, price, availableQty) {
+            const existing = cart.find(item => item.id === id);
+            if (existing) {
+                if (existing.quantity < availableQty) {
+                    existing.quantity++;
+                } else {
+                    alert('الكمية المتوفرة غير كافية');
+                }
+            } else {
+                cart.push({ id, name, price, quantity: 1, availableQty });
+            }
+            updateCart();
+        }
+
+        function removeFromCart(id) {
+            cart = cart.filter(item => item.id !== id);
+            updateCart();
+        }
+
+        function updateQuantity(id, qty) {
+            const item = cart.find(i => i.id === id);
+            if (item) {
+                if (qty > 0 && qty <= item.availableQty) {
+                    item.quantity = qty;
+                } else {
+                    alert('كمية غير صالحة');
+                }
+            }
+            updateCart();
+        }
+
+        function updateCart() {
+            const cartBody = document.getElementById('cartBody');
+            const discount = parseFloat(document.getElementById('discountInput').value) || 0;
+            const phantomDiscount = parseFloat(document.getElementById('phantomDiscountInput').value) || 0;
+            const includeTax = document.getElementById('taxCheckbox').checked;
+
+            if (cart.length === 0) {
+                cartBody.innerHTML = '<tr><td colspan="5" style="text-align: center;">السلة فارغة</td></tr>';
+                document.getElementById('itemCount').textContent = '0';
+                document.getElementById('subtotal').textContent = '0 ج.م';
+                document.getElementById('tax').textContent = '0 ج.م';
+                document.getElementById('manualDiscountDisplay').textContent = '0 ج.م';
+                document.getElementById('couponDiscountDisplay').textContent = '0 ج.م';
+                document.getElementById('phantomDiscountDisplay').textContent = '0 ج.م';
+                document.getElementById('phantomDiscountLine').style.display = 'none';
+                document.getElementById('total').textContent = '0 ج.م';
+                return;
+            }
+
+            cartBody.innerHTML = '';
+            let subtotal = 0;
+
+            cart.forEach(item => {
+                const itemTotal = item.price * item.quantity;
+                subtotal += itemTotal;
+
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${item.name}</td>
+                    <td>${item.price} ج.م</td>
+                    <td>
+                        <input type="number" value="${item.quantity}" min="1" max="${item.availableQty}"
+                               onchange="updateQuantity('${item.id}', parseInt(this.value))" class="qty-input">
+                    </td>
+                    <td>${itemTotal.toFixed(2)} ج.م</td>
+                    <td><button onclick="removeFromCart('${item.id}')" class="btn btn-danger btn-small">🗑️</button></td>
+                `;
+                cartBody.appendChild(row);
+            });
+
+            const tax = includeTax ? subtotal * 0.14 : 0;
+            // الخصم الوهمي لا يؤثر على الإجمالي الفعلي
+            const phantomDiscountAmount = subtotal * (phantomDiscount / 100);
+            // الإجمالي الفعلي (بدون الخصم الوهمي)
+            const finalTotal = subtotal + tax - discount - appliedCouponDiscount;
+            // الإجمالي المعروض للعميل (مع الخصم الوهمي)
+            const displayTotal = Math.max(subtotal + tax - discount - appliedCouponDiscount - phantomDiscountAmount, 0);
+
+            document.getElementById('itemCount').textContent = cart.reduce((sum, item) => sum + item.quantity, 0);
+            document.getElementById('subtotal').textContent = subtotal.toFixed(2) + ' ج.م';
+            document.getElementById('tax').textContent = tax.toFixed(2) + ' ج.م';
+            document.getElementById('manualDiscountDisplay').textContent = discount.toFixed(2) + ' ج.م';
+            document.getElementById('couponDiscountDisplay').textContent = appliedCouponDiscount.toFixed(2) + ' ج.م';
+            
+            // عرض الخصم الوهمي فقط إذا كان هناك قيمة
+            if (phantomDiscount > 0) {
+                document.getElementById('phantomDiscountLine').style.display = '';
+                document.getElementById('phantomDiscountDisplay').textContent = phantomDiscountAmount.toFixed(2) + ' ج.م (' + phantomDiscount + '%)';
+            } else {
+                document.getElementById('phantomDiscountLine').style.display = 'none';
+            }
+            
+            document.getElementById('total').textContent = displayTotal.toFixed(2) + ' ج.م';
+        }
+
+        function setupCartListeners() {
+            document.getElementById('discountInput').addEventListener('change', updateCart);
+        }
+
+        function loadRecentSales() {
+            const invoices = JSON.parse(localStorage.getItem('invoices')) || [];
+            const recentList = document.getElementById('recentSalesList');
+            const recent = invoices.slice(-5).reverse();
+
+            if (recent.length === 0) {
+                recentList.innerHTML = '<div style="padding: 1rem; text-align: center; color: #999;">لا توجد مبيعات حديثة</div>';
+                return;
+            }
+
+            recentList.innerHTML = '';
+            recent.forEach(invoice => {
+                const div = document.createElement('div');
+                div.className = 'recent-sale-item';
+                const date = new Date(invoice.date).toLocaleString('ar-SA');
+                const flagBadge = invoice.flagged ? '🚩' : '';
+                const backgroundColor = invoice.flagged ? '#ffe0e0' : '';
+                const borderColor = invoice.flagged ? '#f99' : '';
+                
+                div.innerHTML = `
+                    <strong>📋 رقم الفاتورة: ${invoice.code || 'N/A'} ${flagBadge}</strong><br>
+                    ${invoice.customerName} - ${invoice.totalPrice.toFixed(2)} ج.م
+                    <small>${date}</small>
+                `;
+                
+                if (invoice.flagged) {
+                    div.style.backgroundColor = backgroundColor;
+                    div.style.borderLeft = '4px solid #d32f2f';
+                }
+                
+                div.onclick = () => {
+                    if (confirm('استرجاع بيانات هذه الفاتورة؟')) {
+                        cart = JSON.parse(JSON.stringify(invoice.itemsDetail));
+                        document.getElementById('customerName').value = invoice.customerName;
+                        updateCart();
+                    }
+                };
+                recentList.appendChild(div);
+            });
+        }
+
+        function completeSale() {
+            if (cart.length === 0) {
+                alert('السلة فارغة');
+                return;
+            }
+
+            const discount = parseFloat(document.getElementById('discountInput').value) || 0;
+            const phantomDiscount = parseFloat(document.getElementById('phantomDiscountInput').value) || 0;
+            const customerName = document.getElementById('customerName').value || 'عميل عام';
+            const notes = document.getElementById('invoiceNotes').value;
+            const includeTax = document.getElementById('taxCheckbox').checked;
+            const subtotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            const tax = includeTax ? subtotal * 0.14 : 0;
+            // الإجمالي الفعلي (بدون الخصم الوهمي - الدخل الحقيقي)
+            const totalPrice = subtotal + tax - discount - appliedCouponDiscount;
+            const user = getCurrentUser();
+            
+            // توليد رقم عشوائي للفاتورة من 1 إلى 999999
+            const invoiceCode = Math.floor(Math.random() * 999999) + 1;
+
+            const invoice = {
+                id: 'INV-' + Date.now(),
+                code: invoiceCode, // رقم الفاتورة العشوائي
+                date: new Date().toISOString(),
+                itemsDetail: [...cart],
+                subtotal,
+                tax,
+                includeTax,
+                discount,
+                phantomDiscount, // الخصم الوهمي
+                couponDiscount: appliedCouponDiscount,
+                totalPrice: Math.max(totalPrice, 0), // الدخل الحقيقي
+                displayPrice: Math.max(totalPrice - (subtotal * (phantomDiscount / 100)), 0), // السعر المعروض للعميل
+                customerName,
+                cashier: user.fullName,
+                paymentMethod: selectedPaymentMethod,
+                notes: notes
+            };
+
+            let invoices = JSON.parse(localStorage.getItem('invoices')) || [];
+            invoices.push(invoice);
+            localStorage.setItem('invoices', JSON.stringify(invoices));
+
+            // تحديث المخزون
+            let items = JSON.parse(localStorage.getItem('items')) || [];
+            cart.forEach(cartItem => {
+                const item = items.find(i => i.id === cartItem.id);
+                if (item) {
+                    item.quantity -= cartItem.quantity;
+                }
+            });
+            localStorage.setItem('items', JSON.stringify(items));
+
+            // تسجيل النشاط
+            logActivity('make_sale', `عملية بيع جديدة: ${invoice.id}`, { invoiceId: invoice.id, total: invoice.totalPrice, method: selectedPaymentMethod });
+
+            alert('✓ تمت عملية البيع بنجاح!\n📋 رقم الفاتورة: ' + invoice.code + '\n🆔 معرف النظام: ' + invoice.id);
+            
+            // حفظ آخر فاتورة للطباعة
+            localStorage.setItem('lastInvoice', JSON.stringify(invoice));
+            
+            // مسح السلة المحفوظة
+            localStorage.removeItem('currentCart');
+            
+            clearCart();
+            loadProducts();
+            loadRecentSales();
+        }
+
+        function printLastInvoice() {
+            const invoice = JSON.parse(localStorage.getItem('lastInvoice'));
+            if (!invoice) {
+                alert('لا توجد فاتورة لطباعتها');
+                return;
+            }
+
+            let html = `
+                <html dir="rtl">
+                <head>
+                    <meta charset="UTF-8">
+                    <title>فاتورة - ${invoice.id}</title>
+                    <style>
+                        body { font-family: Arial, sans-serif; padding: 20px; background: white; }
+                        .invoice-header { text-align: center; margin-bottom: 30px; border-bottom: 2px solid #333; padding-bottom: 15px; }
+                        .invoice-header h1 { margin: 0; color: #2c3e50; }
+                        .invoice-header p { margin: 5px 0; color: #666; }
+                        .invoice-info { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; font-size: 0.9rem; }
+                        .invoice-info p { margin: 5px 0; }
+                        table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+                        table, th, td { border: 1px solid #333; }
+                        th { background: #2c3e50; color: white; padding: 10px; text-align: right; }
+                        td { padding: 10px; text-align: right; }
+                        .summary { text-align: left; margin-top: 20px; }
+                        .summary-line { display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px solid #ecf0f1; }
+                        .summary-line.total { font-size: 1.2em; font-weight: bold; color: #27ae60; border: none; border-top: 2px solid #333; padding-top: 10px; margin-top: 10px; }
+                        .invoice-footer { text-align: center; margin-top: 30px; border-top: 2px solid #333; padding-top: 15px; font-size: 0.9rem; }
+                        .payment-method { margin-top: 10px; padding: 10px; background: #f8f9fa; border: 1px solid #ecf0f1; border-radius: 4px; }
+                        .notes { margin-top: 10px; padding: 10px; background: #fff3cd; border: 1px solid #ffc107; border-radius: 4px; }
+                        @media print { body { margin: 0; padding: 0; } }
+                    </style>
+                </head>
+                <body>
+                    <div class="invoice-header">
+                        <h1>🏪 متجر التعليم</h1>
+                        <p>أدوات مدرسية وألعاب تعليمية</p>
+                        <h2>فاتورة بيع قيمة</h2>
+                    </div>
+
+                    <div class="invoice-info">
+                        <div>
+                            <p><strong>رقم الفاتورة:</strong> ${invoice.code || 'N/A'}</p>
+                            <p><strong>التاريخ:</strong> ${new Date(invoice.date).toLocaleString('ar-SA')}</p>
+                            <p><strong>اسم العميل:</strong> ${invoice.customerName}</p>
+                        </div>
+                        <div>
+                            <p><strong>الصراف:</strong> ${invoice.cashier}</p>
+                            <p><strong>طريقة الدفع:</strong> ${getPaymentMethodName(invoice.paymentMethod)}</p>
+                        </div>
+                    </div>
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>المنتج</th>
+                                <th>السعر</th>
+                                <th>الكمية</th>
+                                <th>الإجمالي</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+            `;
+
+            invoice.itemsDetail.forEach(item => {
+                const total = item.price * item.quantity;
+                html += `
+                    <tr>
+                        <td>${item.name}</td>
+                        <td>${item.price} ج.م</td>
+                        <td>${item.quantity}</td>
+                        <td>${total.toFixed(2)} ج.م</td>
+                    </tr>
+                `;
+            });
+
+            html += `
+                        </tbody>
+                    </table>
+
+                    <div class="summary">
+                        <div class="summary-line">
+                            <span>الإجمالي الفرعي:</span>
+                            <span>${invoice.subtotal.toFixed(2)} ج.م</span>
+                        </div>
+            `;
+
+            if (invoice.includeTax) {
+                html += `<div class="summary-line">
+                            <span>الضريبة (14%):</span>
+                            <span>${invoice.tax.toFixed(2)} ج.م</span>
+                        </div>`;
+            }
+
+            if (invoice.discount > 0) {
+                html += `<div class="summary-line">
+                            <span>الخصم:</span>
+                            <span>${invoice.discount.toFixed(2)} ج.م</span>
+                        </div>`;
+            }
+
+            if (invoice.couponDiscount > 0) {
+                html += `<div class="summary-line">
+                            <span>خصم الكوبون:</span>
+                            <span>${invoice.couponDiscount.toFixed(2)} ج.م</span>
+                        </div>`;
+            }
+            
+            if (invoice.phantomDiscount && invoice.phantomDiscount > 0) {
+                const phantomAmount = invoice.subtotal * (invoice.phantomDiscount / 100);
+                html += `<div class="summary-line" style="color: #999; font-style: italic;">
+                            <span>👻 الخصم الوهمي (عرض فقط):</span>
+                            <span>${phantomAmount.toFixed(2)} ج.م (${invoice.phantomDiscount}%)</span>
+                        </div>`;
+            }
+
+            html += `
+                        <div class="summary-line total">
+                            <span>الإجمالي النهائي:</span>
+                            <span>${invoice.totalPrice.toFixed(2)} ج.م</span>
+                        </div>
+                    </div>
+            `;
+
+            html += `<div class="payment-method">
+                        <strong>طريقة الدفع:</strong> ${getPaymentMethodName(invoice.paymentMethod)}
+                    </div>`;
+
+            if (invoice.notes) {
+                html += `<div class="notes">
+                            <strong>ملاحظات:</strong><br>
+                            ${invoice.notes}
+                        </div>`;
+            }
+
+            html += `
+                    <div class="invoice-footer">
+                        <p>شكراً لتعاملك معنا</p>
+                        <p>للاستفسارات: 0123456789</p>
+                        <p style="font-size: 0.8rem; margin-top: 20px;">تم طباعة الفاتورة: ${new Date().toLocaleString('ar-SA')}</p>
+                    </div>
+                </body>
+                </html>
+            `;
+
+            const window_print = window.open('', '', 'width=800,height=600');
+            window_print.document.write(html);
+            window_print.document.close();
+            window_print.print();
+        }
+
+        function getPaymentMethodName(method) {
+            const methods = {
+                'cash': '💵 نقدي',
+                'card': '💳 بطاقة ائتمان',
+                'transfer': '🏦 تحويل بنكي',
+                'installment': '📅 تقسيط'
+            };
+            return methods[method] || method;
+        }
+
+        function handleF10Save() {
+            // نافذة تأكيد حفظ الفاتورة بزر موافق والغاء
+            if (cart.length === 0) {
+                alert('⚠️ السلة فارغة - لا يمكن حفظ فاتورة فارغة');
+                return;
+            }
+
+            // إنشاء نافذة تأكيد
+            const userConfirm = confirm(
+                '💾 هل تريد حفظ الفاتورة الحالية والمتابعة؟\n\n' +
+                'عدد المنتجات: ' + cart.reduce((sum, item) => sum + item.quantity, 0) + '\n' +
+                'الإجمالي: ' + document.getElementById('total').textContent
+            );
+
+            if (userConfirm) {
+                // الضغط على موافق - حفظ الفاتورة
+                completeSale();
+            } else {
+                // الضغط على الغاء - إلغاء العملية
+                // لا نفعل شيء
+            }
+        }
+
+        function searchInvoiceByCode() {
+            const searchCode = parseInt(document.getElementById('invoiceCodeSearchInput').value);
+            if (!searchCode) {
+                alert('أدخل رقم الفاتورة');
+                return;
+            }
+
+            const invoices = JSON.parse(localStorage.getItem('invoices')) || [];
+            const foundInvoice = invoices.find(inv => inv.code === searchCode);
+
+            const resultDiv = document.getElementById('invoiceSearchResult');
+            
+            if (!foundInvoice) {
+                resultDiv.innerHTML = '<div style="padding: 1rem; background: #fee; border: 1px solid #f99; border-radius: 6px; color: #c33;">❌ لم يتم العثور على فاتورة برقم ' + searchCode + '</div>';
+                return;
+            }
+
+            const date = new Date(foundInvoice.date).toLocaleString('ar-SA');
+            const flagStatus = foundInvoice.flagged ? '🚩 <span style="color: red; font-weight: bold;">محددة كخطأ</span>' : '';
+            const userPermissions = getCurrentUser().permissions || [];
+            const canDelete = userPermissions.includes('delete_invoices');
+            
+            let deleteButton = '';
+            if (canDelete) {
+                deleteButton = `<button onclick="deleteInvoice(${invoices.indexOf(foundInvoice)})" class="btn btn-danger" style="margin-left: 0.5rem;">🗑️ حذف</button>`;
+            }
+            
+            resultDiv.innerHTML = `
+                <div style="padding: 1rem; background: ${foundInvoice.flagged ? '#ffe0e0' : '#efe'}; border: 2px solid ${foundInvoice.flagged ? '#f99' : '#9f9'}; border-radius: 6px;">
+                    <strong>✅ تم العثور على الفاتورة ${flagStatus}</strong><br>
+                    <b>رقم الفاتورة:</b> ${foundInvoice.code}<br>
+                    <b>العميل:</b> ${foundInvoice.customerName}<br>
+                    <b>التاريخ:</b> ${date}<br>
+                    <b>الصراف:</b> ${foundInvoice.cashier}<br>
+                    <b>الإجمالي الحقيقي:</b> ${foundInvoice.totalPrice.toFixed(2)} ج.م<br>
+                    ${foundInvoice.phantomDiscount ? '<b>الخصم الوهمي:</b> ' + foundInvoice.phantomDiscount + '%<br>' : ''}
+                    <button onclick="restoreInvoiceCart(${invoices.indexOf(foundInvoice)})" class="btn btn-primary" style="margin-top: 0.5rem;">📋 استرجاع البيانات</button>
+                    <button onclick="toggleInvoiceFlag(${invoices.indexOf(foundInvoice)})" class="btn btn-warning" style="margin-top: 0.5rem; margin-left: 0.5rem;">🚩 ${foundInvoice.flagged ? 'إزالة العلم' : 'وضع علم خطأ'}</button>
+                    ${deleteButton}
+                </div>
+            `;
+        }
+
+        function restoreInvoiceCart(invoiceIndex) {
+            const invoices = JSON.parse(localStorage.getItem('invoices')) || [];
+            const invoice = invoices[invoiceIndex];
+            
+            if (confirm('استرجاع بيانات الفاتورة ' + invoice.code + '؟')) {
+                cart = JSON.parse(JSON.stringify(invoice.itemsDetail));
+                document.getElementById('customerName').value = invoice.customerName;
+                document.getElementById('discountInput').value = invoice.discount || 0;
+                document.getElementById('phantomDiscountInput').value = invoice.phantomDiscount || 0;
+                document.getElementById('invoiceNotes').value = invoice.notes || '';
+                document.getElementById('taxCheckbox').checked = invoice.includeTax || false;
+                updateCart();
+                alert('✅ تم استرجاع بيانات الفاتورة بنجاح');
+            }
+        }
+
+        function toggleInvoiceFlag(invoiceIndex) {
+            const invoices = JSON.parse(localStorage.getItem('invoices')) || [];
+            const invoice = invoices[invoiceIndex];
+            
+            if (!invoice.flagged) {
+                // وضع علم
+                if (confirm('🚩 تحديد هذه الفاتورة كفاتورة خطأ؟')) {
+                    invoice.flagged = true;
+                    invoice.flaggedDate = new Date().toISOString();
+                    invoice.flaggedBy = getCurrentUser().fullName;
+                    localStorage.setItem('invoices', JSON.stringify(invoices));
+                    alert('✅ تم وضع علم أحمر على الفاتورة');
+                    searchInvoiceByCode();
+                }
+            } else {
+                // إزالة العلم
+                if (confirm('❌ إزالة العلم الأحمر من الفاتورة؟')) {
+                    invoice.flagged = false;
+                    localStorage.setItem('invoices', JSON.stringify(invoices));
+                    alert('✅ تم إزالة العلم');
+                    searchInvoiceByCode();
+                }
+            }
+        }
+
+        function deleteInvoice(invoiceIndex) {
+            const user = getCurrentUser();
+            const userPermissions = user.permissions || [];
+            
+            // التحقق من الصلاحية
+            if (!userPermissions.includes('delete_invoices')) {
+                alert('❌ ليس لديك صلاحية لحذف الفواتير. صلاحية حذف الفواتير متاحة للمطورين فقط.');
+                return;
+            }
+            
+            const invoices = JSON.parse(localStorage.getItem('invoices')) || [];
+            const invoice = invoices[invoiceIndex];
+            
+            if (confirm(`⚠️ هل أنت متأكد من حذف الفاتورة ${invoice.code}؟\\nهذه العملية غير قابلة للعكس!\\n\\nالعميل: ${invoice.customerName}\\nالمبلغ: ${invoice.totalPrice.toFixed(2)} ج.م`)) {
+                // إزالة الفاتورة
+                invoices.splice(invoiceIndex, 1);
+                localStorage.setItem('invoices', JSON.stringify(invoices));
+                
+                // تسجيل النشاط
+                logActivity('delete_invoice', `حذف فاتورة: ${invoice.code}`, { deletedInvoiceCode: invoice.code, amount: invoice.totalPrice });
+                
+                alert('✅ تم حذف الفاتورة بنجاح');
+                document.getElementById('invoiceCodeSearchInput').value = '';
+                document.getElementById('invoiceSearchResult').innerHTML = '';
+                loadRecentSales();
+            }
+        }
+
+        function clearCart() {
+            cart = [];
+            appliedCouponDiscount = 0;
+            document.getElementById('discountInput').value = '';
+            document.getElementById('phantomDiscountInput').value = '';
+            document.getElementById('customerName').value = '';
+            document.getElementById('couponInput').value = '';
+            document.getElementById('invoiceNotes').value = '';
+            document.getElementById('taxCheckbox').checked = false;
+            selectedPaymentMethod = 'cash';
+            document.querySelectorAll('.payment-option').forEach(btn => btn.classList.remove('active'));
+            document.querySelector('[data-method="cash"]').classList.add('active');
+            updateCart();
+        }
+
+        // إنهاء الحفظ التلقائي عند مغادرة الصفحة
+        window.addEventListener('beforeunload', () => {
+            if (autoSaveInterval) clearInterval(autoSaveInterval);
+        });
+    </script>
+</body>
+</html>

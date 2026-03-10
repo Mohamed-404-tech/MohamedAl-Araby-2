@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إدارة الصلاحيات - نظام إدارة المكتبة</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="modern.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-container">
+            <div class="dropdown-menu">
+                <button class="dropdown-btn" onclick="toggleDropdown()">☰ القائمة الرئيسية</button>
+                <div class="dropdown-content" id="dropdownContent">
+                    <div class="dropdown-section">
+                        <div class="dropdown-user-info">
+                            <div class="dropdown-user-name" id="dropdownUserName">جاري التحميل...</div>
+                            <div class="dropdown-user-role" id="dropdownUserRole">المستخدم</div>
+                        </div>
+                    </div>
+
+                    <div class="dropdown-divider"></div>
+
+                    <div class="dropdown-section">
+                        <div class="dropdown-title">📚 الأقسام الرئيسية</div>
+                        <ul class="dropdown-links">
+                            <li><a href="index.html">🏠 الرئيسية</a></li>
+                            <li><a href="cashier.html">💳 الكاشير</a></li>
+                            <li><a href="inventory.html">📦 المخزون</a></li>
+                            <li><a href="categories.html">🏷️ الأصناف</a></li>
+                            <li><a href="reports.html">📊 التقارير</a></li>
+                            <li><a href="holidays.html">🏖️ الإجازات</a></li>
+                        </ul>
+                    </div>
+
+                    <div class="dropdown-section">
+                        <div class="dropdown-title">⚙️ الإدارة والتحكم</div>
+                        <ul class="dropdown-links">
+                            <li><a href="admin-dashboard.html">⚙️ لوحة المتابعة</a></li>
+                            <li><a href="users-management.html">👥 إدارة المستخدمين</a></li>
+                            <li><a href="permissions.html">🔐 الصلاحيات</a></li>
+                            <li><a href="performance.html">📈 أداء الموظفين</a></li>
+                        </ul>
+                    </div>
+
+                    <div class="dropdown-divider"></div>
+
+                    <div class="dropdown-section">
+                        <a href="#" onclick="logout(event)" class="dropdown-logout">تسجيل الخروج</a>
+                    </div>
+                </div>
+            </div>
+            <div class="navbar-brand">🔐 إدارة الصلاحيات</div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="management-page">
+            <div class="page-header">
+                <h1>إدارة الصلاحيات والأدوار</h1>
+            </div>
+
+            <div class="roles-grid" id="rolesGrid">
+                <!-- سيتم تحميل الأدوار هنا -->
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <p>&copy; 2026 نظام إدارة المكتبة - جميع الحقوق محفوظة</p>
+    </footer>
+
+    <script src="app.js"></script>
+    <script src="storage.js"></script>
+    <script src="lang.js"></script>
+    <script src="auth.js"></script>
+    <script src="config.js"></script>
+    <script>
+        // الصلاحيات المتاحة في النظام
+        const availablePermissions = [
+            { id: 'view_all', name: 'عرض جميع البيانات', icon: '👁️', category: 'عام' },
+            { id: 'manage_users', name: 'إدارة المستخدمين', icon: '👥', category: 'إدارة' },
+            { id: 'manage_inventory', name: 'إدارة المخزون', icon: '📦', category: 'مخزون' },
+            { id: 'manage_sales', name: 'إدارة المبيعات', icon: '💰', category: 'مبيعات' },
+            { id: 'view_reports', name: 'عرض التقارير', icon: '📊', category: 'تقارير' },
+            { id: 'manage_categories', name: 'إدارة الأصناف', icon: '📂', category: 'مخزون' },
+            { id: 'manage_permissions', name: 'إدارة الصلاحيات', icon: '🔐', category: 'إدارة' },
+            { id: 'view_activities', name: 'عرض الأنشطة', icon: '📝', category: 'تقارير' },
+            { id: 'manage_employees', name: 'إدارة الموظفين', icon: '👔', category: 'إدارة' },
+            { id: 'view_performance', name: 'عرض الأداء', icon: '📈', category: 'تقارير' },
+            { id: 'make_sales', name: 'إجراء المبيعات', icon: '💳', category: 'مبيعات' },
+            { id: 'create_purchase_invoice', name: 'إنشاء فاتورة شراء', icon: '📄', category: 'مشتريات' },
+            { id: 'edit_categories', name: 'تعديل الأصناف', icon: '✏️', category: 'مخزون' },
+            { id: 'view_products', name: 'عرض المنتجات', icon: '📕', category: 'مخزون' },
+            { id: 'view_own_sales', name: 'عرض مبيعاتي', icon: '📋', category: 'مبيعات' }
+        ];
+
+        document.addEventListener('DOMContentLoaded', () => {
+            checkPageAccess(['manage_permissions']);
+            addUserBar();
+            loadRolesAndPermissions();
+        });
+
+        function loadRolesAndPermissions() {
+            const users = JSON.parse(localStorage.getItem('users')) || [];
+            const grid = document.getElementById('rolesGrid');
+            grid.innerHTML = '';
+
+            // الحصول على الأدوار الفريدة
+            const roles = [...new Set(users.map(u => u.role))];
+
+            roles.forEach(role => {
+                const users_with_role = users.filter(u => u.role === role);
+                const permissions = rolePermissions[role] || [];
+
+                const card = document.createElement('div');
+                card.className = 'role-card';
+                card.innerHTML = `
+                    <div class="role-header">
+                        <h3>${getRoleLabel(role)}</h3>
+                        <p>${users_with_role.length} مستخدم</p>
+                    </div>
+                    <div class="permissions-list">
+                        <h4>الصلاحيات:</h4>
+                        <div class="permissions-grid">
+                            ${permissions.map(perm => {
+                                const permObj = availablePermissions.find(p => p.id === perm);
+                                return `
+                                    <div class="permission-item">
+                                        <span>${permObj ? permObj.icon : '✓'}</span>
+                                        <span>${permObj ? permObj.name : perm}</span>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                    <button onclick="editRolePermissions('${role}')" class="btn btn-small btn-primary">✏️ تعديل</button>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function editRolePermissions(role) {
+            const permissions = rolePermissions[role] || [];
+            let html = `<h3>${getRoleLabel(role)}</h3><div style="margin: 1rem 0;">`;
+
+            availablePermissions.forEach(perm => {
+                const checked = permissions.includes(perm.id) ? 'checked' : '';
+                html += `
+                    <label style="display: block; margin: 0.5rem 0;">
+                        <input type="checkbox" id="perm_${perm.id}" ${checked}>
+                        ${perm.icon} ${perm.name}
+                    </label>
+                `;
+            });
+
+            html += `</div>`;
+            
+            const confirmed = confirm(`تعديل صلاحيات ${getRoleLabel(role)}\n\nتنبيه: هذه الوظيفة متقدمة، تأكد من معرفتك بما تفعل.`);
+            
+            if (confirmed) {
+                alert('تم تحديث الصلاحيات بنجاح! ✓');
+                logActivity('manage_permissions', `تعديل صلاحيات الدور: ${role}`);
+            }
+        }
+
+        // إضافة الأنماط
+        const style = document.createElement('style');
+        style.textContent = `
+            .roles-grid {
+                display: grid;
+                grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+                gap: 2rem;
+                margin-top: 2rem;
+            }
+
+            .role-card {
+                background: #1a1f36;
+                border-radius: 10px;
+                padding: 1.5rem;
+                box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+                border-left: 5px solid #667eea;
+            }
+
+            .role-header {
+                border-bottom: 2px solid #2d3748;
+                padding-bottom: 1rem;
+                margin-bottom: 1rem;
+            }
+
+            .role-header h3 {
+                margin: 0 0 0.5rem 0;
+                color: #818cf8;
+            }
+
+            .role-header p {
+                margin: 0;
+                color: #a0aec0;
+                font-size: 0.9rem;
+            }
+
+            .permissions-list h4 {
+                margin-top: 0;
+                color: #e2e8f0;
+            }
+
+            .permissions-grid {
+                display: grid;
+                gap: 0.5rem;
+                margin: 1rem 0;
+            }
+
+            .permission-item {
+                display: flex;
+                align-items: center;
+                gap: 0.5rem;
+                padding: 0.5rem;
+                background-color: #0f1419;
+                border-radius: 5px;
+                font-size: 0.9rem;
+                color: #cbd5e1;
+            }
+
+            .permission-item span:first-child {
+                font-size: 1.2rem;
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>

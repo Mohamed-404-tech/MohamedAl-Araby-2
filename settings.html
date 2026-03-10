@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إعدادات الموقع - متجر التعليم</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="modern.css">
+    <style>
+        .settings-container {
+            max-width: 800px;
+            margin: 2rem auto;
+            padding: 2rem;
+            background: rgba(26, 31, 54, 0.8);
+            border-radius: 16px;
+            border: 1px solid rgba(99, 102, 241, 0.2);
+        }
+
+        .settings-container h1 {
+            color: #818cf8;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        .setting-group {
+            background-color: rgba(10, 14, 39, 0.5);
+            padding: 1.5rem;
+            border-radius: 12px;
+            margin-bottom: 1.5rem;
+            border-left: 4px solid var(--primary-color);
+        }
+
+        .setting-group label {
+            display: block;
+            color: #e2e8f0;
+            font-weight: 600;
+            margin-bottom: 0.6rem;
+            font-size: 0.95rem;
+        }
+
+        .setting-group input {
+            width: 100%;
+            padding: 0.9rem 1.2rem;
+            border: 2px solid #2d3748;
+            border-radius: 8px;
+            background-color: #1a1f36;
+            color: #e2e8f0;
+            font-size: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .setting-group input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.2);
+        }
+
+        .save-btn {
+            background: var(--gradient-primary);
+            color: white;
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+
+        .save-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(124, 58, 237, 0.4);
+        }
+
+        .message {
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+            display: none;
+        }
+
+        .message.success {
+            background-color: rgba(16, 185, 129, 0.1);
+            color: #86efac;
+            border-left: 4px solid #10b981;
+        }
+
+        .message.error {
+            background-color: rgba(220, 38, 38, 0.1);
+            color: #fca5a5;
+            border-left: 4px solid #ef4444;
+        }
+
+        .back-btn {
+            display: inline-block;
+            margin-bottom: 2rem;
+            padding: 0.6rem 1.2rem;
+            background-color: #64748b;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .back-btn:hover {
+            background-color: #475569;
+        }
+    </style>
+    <link rel="stylesheet" href="modern.css">
+</head>
+<body>
+    <div class="navbar">
+        <div class="navbar-container">
+            <div class="navbar-brand">📚 متجر التعليم</div>
+            <ul class="nav-links">
+                <li><a href="index.html">🏠 الرئيسية</a></li>
+                <li><a href="#" onclick="logout()" style="color: #ef4444;">🚪 تسجيل الخروج</a></li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="settings-container">
+        <a href="index.html" class="back-btn">← العودة للرئيسية</a>
+        
+        <h1>⚙️ إعدادات الموقع</h1>
+        
+        <div id="message" class="message"></div>
+
+        <form onsubmit="saveSettings(event)">
+            <div class="setting-group">
+                <label for="siteName">🏷️ اسم الموقع</label>
+                <input type="text" id="siteName" placeholder="مثال: دار الصفوة" required>
+                <small style="color: #a0aec0;">هذا الاسم سيظهر في صفحة التسجيل والموقع</small>
+            </div>
+
+            <div class="setting-group">
+                <label for="developerPhone">📞 رقم هاتف المطور</label>
+                <input type="text" id="developerPhone" placeholder="01228342877" required>
+                <small style="color: #a0aec0;">سيظهر في صفحة استرجاع كلمة المرور</small>
+            </div>
+
+            <div class="setting-group">
+                <label>👤 معلومات المطور</label>
+                <p style="color: #a0aec0; margin-bottom: 0.5rem;">الاسم: MohamedAl-Araby</p>
+                <p style="color: #a0aec0;">الكود: 404 (غير قابل للعضشديل)</p>
+            </div>
+
+            <div class="setting-group">
+                <label>🔐 كود استرجاع كلمة المرور</label>
+                <p style="color: #a0aec0;">5510 (غير قابل للتعديل)</p>
+            </div>
+
+            <button type="submit" class="save-btn">💾 حفظ الإعدادات</button>
+        </form>
+    </div>
+
+    <script src="storage.js"></script>
+    <script src="lang.js"></script>
+    <script src="auth.js"></script>
+    <script src="config.js"></script>
+    <script>
+        window.addEventListener('DOMContentLoaded', function() {
+            checkAuth();
+            loadSettings();
+        });
+
+        function loadSettings() {
+            const config = getSiteConfig();
+            document.getElementById('siteName').value = config.siteName;
+            document.getElementById('developerPhone').value = config.developerPhone;
+        }
+
+        function saveSettings(event) {
+            event.preventDefault();
+            
+            const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+            if (!currentUser || currentUser.code !== '404') {
+                showMessage('❌ فقط المطور يمكنه تغيير الإعدادات', 'error');
+                return;
+            }
+
+            const config = getSiteConfig();
+            config.siteName = document.getElementById('siteName').value;
+            config.developerPhone = document.getElementById('developerPhone').value;
+
+            const result = setSiteConfig(config);
+            showMessage(result.message, result.success ? 'success' : 'error');
+
+            if (result.success) {
+                setTimeout(() => {
+                    location.reload();
+                }, 1500);
+            }
+        }
+
+        function showMessage(text, type) {
+            const msg = document.getElementById('message');
+            msg.textContent = text;
+            msg.className = 'message ' + type;
+            msg.style.display = 'block';
+        }
+
+        function logout() {
+            if (confirm('هل تريد تسجيل الخروج؟')) {
+                localStorage.removeItem('currentUser');
+                localStorage.removeItem('loginTime');
+                window.location.href = 'login.html';
+            }
+        }
+    </script>
+</body>
+</html>

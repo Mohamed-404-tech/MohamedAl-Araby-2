@@ -1,0 +1,1275 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>التقارير - نظام إدارة المكتبة</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="modern.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <style>
+        .reports-page {
+            padding: 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .page-header {
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .page-header h1 {
+            color: var(--dark-text);
+            margin: 0;
+        }
+
+        .report-tools {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .period-filters {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .period-btn {
+            padding: 0.6rem 1rem;
+            border: 2px solid rgba(99, 102, 241, 0.2);
+            background: rgba(26, 31, 54, 0.4);
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+            color: var(--dark-text);
+        }
+
+        .period-btn.active {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+
+        .reports-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .report-card {
+            background: rgba(26, 31, 54, 0.6);
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+            padding: 1.5rem;
+            transition: transform 0.3s;
+            border: 1px solid rgba(99, 102, 241, 0.2);
+        }
+
+        .report-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .report-card h3 {
+            margin-top: 0;
+            color: var(--dark-text);
+            border-bottom: 2px solid var(--primary-color);
+            padding-bottom: 0.8rem;
+        }
+
+        .report-content {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.8rem;
+            background: rgba(26, 31, 54, 0.5);
+            border-radius: 6px;
+        }
+
+        .stat-item span:first-child {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .value {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        .charts-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+
+        .chart-container {
+            background: rgba(26, 31, 54, 0.6);
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+            padding: 1.5rem;
+            position: relative;
+            min-height: 300px;
+            border: 1px solid rgba(99, 102, 241, 0.2);
+        }
+
+        .chart-container h3 {
+            margin-top: 0;
+            color: var(--dark-text);
+            border-bottom: 2px solid var(--primary-color);
+            padding-bottom: 0.8rem;
+        }
+
+        .detailed-reports {
+            background: rgba(26, 31, 54, 0.6);
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+            padding: 1.5rem;
+            margin-top: 2rem;
+            border: 1px solid rgba(99, 102, 241, 0.2);
+        }
+
+        .detailed-reports h2 {
+            color: var(--dark-text);
+            border-bottom: 2px solid var(--primary-color);
+            padding-bottom: 1rem;
+        }
+
+        .filters-section {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .filter-select {
+            padding: 0.6rem 1rem;
+            border: 2px solid rgba(99, 102, 241, 0.2);
+            border-radius: 6px;
+            font-size: 0.9rem;
+            background-color: rgba(10, 14, 39, 0.5);
+            color: var(--dark-text);
+        }
+
+        .filter-select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+
+        .data-table th {
+            background: var(--primary-color);
+            color: white;
+            padding: 1rem;
+            text-align: right;
+            font-weight: 600;
+        }
+
+        .data-table td {
+            padding: 0.8rem;
+            border-bottom: 1px solid rgba(99, 102, 241, 0.2);
+        }
+
+        .data-table tr:hover {
+            background-color: rgba(99, 102, 241, 0.1);
+        }
+
+        .small-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        .small-table th {
+            background: rgba(124, 58, 237, 0.15);
+            color: var(--primary-light);
+            padding: 0.8rem;
+            text-align: right;
+            font-weight: 600;
+        }
+
+        .small-table td {
+            padding: 0.6rem;
+            border-bottom: 1px solid rgba(99, 102, 241, 0.2);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.4);
+            overflow-y: auto;
+        }
+
+        .modal-content {
+            background-color: rgba(26, 31, 54, 0.9);
+            margin: 5% auto;
+            padding: 2rem;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 600px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.5);
+            border: 1px solid rgba(99, 102, 241, 0.2);
+        }
+
+        .modal-large {
+            max-width: 900px;
+        }
+
+        .close {
+            color: var(--text-secondary);
+            float: left;
+            font-size: 2rem;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .close:hover {
+            color: var(--dark-text);
+        }
+
+        .sale-detail {
+            padding: 1rem 0;
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.8rem 0;
+            border-bottom: 1px solid rgba(99, 102, 241, 0.2);
+        }
+
+        .detail-row.total {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: var(--success-color);
+            border-top: 2px solid var(--primary-color);
+            padding-top: 1rem;
+            margin-top: 0.5rem;
+        }
+
+        .btn {
+            padding: 0.6rem 1.2rem;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+        }
+
+        .btn-secondary {
+            background: #95a5a6;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #7f8c8d;
+        }
+
+        .btn-small {
+            padding: 0.4rem 0.8rem;
+            font-size: 0.8rem;
+        }
+
+        .export-menu {
+            position: relative;
+            display: inline-block;
+        }
+
+        .export-dropdown {
+            position: absolute;
+            background-color: rgba(26, 31, 54, 0.95);
+            min-width: 150px;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.3);
+            padding: 0;
+            z-index: 1;
+            border-radius: 6px;
+            overflow: hidden;
+            display: none;
+            top: 100%;
+            right: 0;
+            border: 1px solid rgba(99, 102, 241, 0.2);
+        }
+
+        .export-dropdown.show {
+            display: block;
+        }
+
+        .export-dropdown a {
+            color: var(--dark-text);
+            padding: 0.8rem 1rem;
+            text-decoration: none;
+            display: block;
+            transition: background-color 0.3s;
+        }
+
+        .export-dropdown a:hover {
+            background-color: rgba(99, 102, 241, 0.15);
+        }
+
+        .kpi-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin: 2rem 0;
+        }
+
+        .kpi-card {
+            background: var(--gradient-primary);
+            color: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(124, 58, 237, 0.3);
+        }
+
+        .kpi-label {
+            font-size: 0.85rem;
+            opacity: 0.9;
+            margin-bottom: 0.5rem;
+        }
+
+        .kpi-value {
+            font-size: 1.8rem;
+            font-weight: bold;
+        }
+
+        .footer {
+            background: #2c3e50;
+            color: white;
+            text-align: center;
+            padding: 2rem;
+            margin-top: 3rem;
+        }
+
+        @media print {
+            .report-tools, .period-filters, .filters-section, .close {
+                display: none;
+            }
+
+            .reports-grid, .charts-section {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .reports-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .charts-section {
+                grid-template-columns: 1fr;
+            }
+
+            .kpi-section {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-container">
+            <div class="dropdown-menu">
+                <button class="dropdown-btn" onclick="toggleDropdown()">☰ القائمة الرئيسية</button>
+                <div class="dropdown-content" id="dropdownContent">
+                    <div class="dropdown-section">
+                        <div class="dropdown-user-info">
+                            <div class="dropdown-user-name" id="dropdownUserName">جاري التحميل...</div>
+                            <div class="dropdown-user-role" id="dropdownUserRole">المستخدم</div>
+                        </div>
+                    </div>
+
+                    <div class="dropdown-divider"></div>
+
+                    <div class="dropdown-section">
+                        <div class="dropdown-title">📚 الأقسام الرئيسية</div>
+                        <ul class="dropdown-links">
+                            <li><a href="index.html">🏠 الرئيسية</a></li>
+                            <li><a href="manage-accounts.html">👥 إدارة الحسابات</a></li>
+                            <li><a href="cashier.html">💳 الكاشير</a></li>
+                            <li><a href="inventory.html">📦 المخزون</a></li>
+                            <li><a href="categories.html">🏷️ الأصناف</a></li>
+                        </ul>
+                    </div>
+
+                    <div class="dropdown-section">
+                        <div class="dropdown-title">📊 التقارير والإدارة</div>
+                        <ul class="dropdown-links">
+                            <li><a href="reports.html">📊 التقارير</a></li>
+                            <li><a href="holidays.html">🏖️ الإجازات</a></li>
+                        </ul>
+                    </div>
+
+                    <div class="dropdown-divider"></div>
+
+                    <div class="dropdown-section">
+                        <a href="#" onclick="logout(event)" class="dropdown-logout">تسجيل الخروج</a>
+                    </div>
+                </div>
+            </div>
+            <div class="navbar-brand">📚 متجر التعليم</div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="reports-page">
+            <div class="page-header">
+                <h1>📊 التقارير والإحصائيات</h1>
+                <div class="report-tools">
+                    <div class="export-menu">
+                        <button class="btn btn-primary" onclick="toggleExportMenu()">📥 تصدير</button>
+                        <div id="exportDropdown" class="export-dropdown">
+                            <a onclick="exportCSV()">📄 CSV</a>
+                            <a onclick="exportJSON()">⚙️ JSON</a>
+                            <a onclick="printReport()">🖨️ طباعة</a>
+                        </div>
+                    </div>
+                    <button class="btn btn-secondary btn-small" onclick="refreshReports()">🔄 تحديث</button>
+                </div>
+            </div>
+
+            <div class="period-filters">
+                <button class="period-btn active" onclick="filterByPeriod('today')">اليوم</button>
+                <button class="period-btn" onclick="filterByPeriod('week')">هذا الأسبوع</button>
+                <button class="period-btn" onclick="filterByPeriod('month')">هذا الشهر</button>
+                <button class="period-btn" onclick="filterByPeriod('year')">هذه السنة</button>
+                <button class="period-btn" onclick="filterByPeriod('custom')">مخصص</button>
+            </div>
+
+            <div id="customDateRange" style="display: none; margin-bottom: 1.5rem;">
+                <div class="filters-section">
+                    <input type="date" id="startDate" class="filter-select">
+                    <span style="color: #666;">إلى</span>
+                    <input type="date" id="endDate" class="filter-select">
+                    <button class="btn btn-primary btn-small" onclick="applyCustomDate()">تطبيق</button>
+                </div>
+            </div>
+
+            <!-- KPI Cards -->
+            <div class="kpi-section">
+                <div class="kpi-card">
+                    <div class="kpi-label">إجمالي الإيرادات</div>
+                    <div class="kpi-value" id="totalRevenueKPI">0</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-label">عدد الفواتير</div>
+                    <div class="kpi-value" id="totalInvoicesKPI">0</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-label">متوسط الفاتورة</div>
+                    <div class="kpi-value" id="avgInvoiceKPI">0</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-label">أعلى مبيعة</div>
+                    <div class="kpi-value" id="maxInvoiceKPI">0</div>
+                </div>
+            </div>
+
+            <!-- Reports Grid -->
+            <div class="reports-grid">
+                <div class="report-card">
+                    <h3>📊 إحصائيات عامة</h3>
+                    <div id="statistics"></div>
+                </div>
+
+                <div class="report-card">
+                    <h3>💰 ملخص المبيعات</h3>
+                    <div id="dailySummary"></div>
+                </div>
+
+                <div class="report-card">
+                    <h3>⚠️ منتجات المخزون المنخفض</h3>
+                    <div id="lowStockSummary"></div>
+                </div>
+
+                <div class="report-card">
+                    <h3>🏆 أفضل 5 مبيعات</h3>
+                    <table class="small-table" id="bestSellersSmall"></table>
+                </div>
+
+                <div class="report-card">
+                    <h3>💳 طرق الدفع</h3>
+                    <div id="paymentMethods"></div>
+                </div>
+
+                <div class="report-card">
+                    <h3>👥 أداء المستخدمين</h3>
+                    <div id="usersPerformance"></div>
+                </div>
+            </div>
+
+            <!-- Charts Section -->
+            <div class="charts-section">
+                <div class="chart-container">
+                    <h3>📈 المبيعات خلال الفترة</h3>
+                    <canvas id="salesChart"></canvas>
+                </div>
+
+                <div class="chart-container">
+                    <h3>🔄 توزيع طرق الدفع</h3>
+                    <canvas id="paymentChart"></canvas>
+                </div>
+
+                <div class="chart-container">
+                    <h3>📊 الأصناف الأعلى مبيعة</h3>
+                    <canvas id="categoriesChart"></canvas>
+                </div>
+
+                <div class="chart-container">
+                    <h3>💹 الاتجاه الشهري للإيرادات</h3>
+                    <canvas id="monthlyTrendChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Detailed Reports -->
+            <div class="detailed-reports">
+                <h2>📋 تقرير الفواتير المفصل</h2>
+                
+                <div class="filters-section">
+                    <select id="categoryFilter" class="filter-select" onchange="filterInvoicesReport()">
+                        <option value="">جميع الأصناف</option>
+                    </select>
+                    <select id="paymentFilter" class="filter-select" onchange="filterInvoicesReport()">
+                        <option value="">جميع طرق الدفع</option>
+                        <option value="cash">نقداً</option>
+                        <option value="card">بطاقة</option>
+                        <option value="transfer">تحويل</option>
+                        <option value="installment">تقسيط</option>
+                    </select>
+                    <input type="date" id="invoiceDateFilter" class="filter-select" onchange="filterInvoicesReport()">
+                    <button onclick="filterInvoicesReport()" class="btn btn-primary btn-small">🔍 بحث</button>
+                </div>
+
+                <table class="data-table" id="invoicesReportTable">
+                    <thead>
+                        <tr>
+                            <th>رقم الفاتورة</th>
+                            <th>العميل</th>
+                            <th>التاريخ</th>
+                            <th>عدد الكتب</th>
+                            <th>طريقة الدفع</th>
+                            <th>الإجمالي</th>
+                            <th>التفاصيل</th>
+                        </tr>
+                    </thead>
+                    <tbody id="invoicesTableBody">
+                        <tr><td colspan="7" style="text-align: center;">جاري التحميل...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="detailed-reports">
+                <h2>📊 تقرير الأصناف</h2>
+                <table class="data-table" id="categoriesDetailTable">
+                    <thead>
+                        <tr>
+                            <th>اسم الصنف</th>
+                            <th>عدد الكتب</th>
+                            <th>إجمالي المبيعات</th>
+                            <th>الإيرادات</th>
+                            <th>النسبة</th>
+                        </tr>
+                    </thead>
+                    <tbody id="categoriesTableBody">
+                        <tr><td colspan="5" style="text-align: center;">جاري التحميل...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Invoice Details Modal -->
+    <div id="invoiceModal" class="modal">
+        <div class="modal-content modal-large">
+            <span class="close" onclick="closeModal('invoiceModal')">&times;</span>
+            <h2>تفاصيل الفاتورة</h2>
+            <div id="invoiceDetails"></div>
+            <button class="btn btn-primary" style="margin-top: 1rem;" onclick="printInvoiceDetail()">🖨️ طباعة</button>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <p>&copy; 2026 نظام إدارة المكتبة - جميع الحقوق محفوظة</p>
+    </footer>
+
+    <script src="app.js"></script>
+    <script src="storage.js"></script>
+    <script src="lang.js"></script>
+    <script src="auth.js"></script>
+    <script>
+        let currentPeriod = 'today';
+        let currentStartDate = null;
+        let currentEndDate = null;
+        let allInvoices = [];
+        let chartsInstances = {};
+
+        document.addEventListener('DOMContentLoaded', () => {
+            checkPageAccess(['view_reports']);
+            addUserBar();
+            loadAllData();
+            loadReports();
+        });
+
+        function loadAllData() {
+            allInvoices = JSON.parse(localStorage.getItem('invoices')) || [];
+            populateCategoryFilter();
+        }
+
+        function getDateRange(period) {
+            const today = new Date();
+            const start = new Date();
+            const end = new Date();
+
+            switch(period) {
+                case 'today':
+                    start.setHours(0, 0, 0, 0);
+                    end.setHours(23, 59, 59, 999);
+                    break;
+                case 'week':
+                    start.setDate(today.getDate() - today.getDay());
+                    start.setHours(0, 0, 0, 0);
+                    end.setHours(23, 59, 59, 999);
+                    break;
+                case 'month':
+                    start.setDate(1);
+                    start.setHours(0, 0, 0, 0);
+                    end.setHours(23, 59, 59, 999);
+                    break;
+                case 'year':
+                    start.setMonth(0, 1);
+                    start.setHours(0, 0, 0, 0);
+                    end.setHours(23, 59, 59, 999);
+                    break;
+            }
+
+            return { start, end };
+        }
+
+        function filterDataByPeriod(data) {
+            if (!data) return [];
+            
+            let filtered = data.filter(item => {
+                const itemDate = new Date(item.date);
+                
+                if (currentPeriod === 'custom' && currentStartDate && currentEndDate) {
+                    return itemDate >= currentStartDate && itemDate <= currentEndDate;
+                } else {
+                    const range = getDateRange(currentPeriod);
+                    return itemDate >= range.start && itemDate <= range.end;
+                }
+            });
+
+            return filtered;
+        }
+
+        function filterByPeriod(period) {
+            currentPeriod = period;
+            document.querySelectorAll('.period-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+
+            if (period === 'custom') {
+                document.getElementById('customDateRange').style.display = 'block';
+            } else {
+                document.getElementById('customDateRange').style.display = 'none';
+                loadReports();
+            }
+        }
+
+        function applyCustomDate() {
+            const startInput = document.getElementById('startDate').value;
+            const endInput = document.getElementById('endDate').value;
+
+            if (!startInput || !endInput) {
+                alert('الرجاء اختيار التاريخ من والى');
+                return;
+            }
+
+            currentStartDate = new Date(startInput);
+            currentStartDate.setHours(0, 0, 0, 0);
+            currentEndDate = new Date(endInput);
+            currentEndDate.setHours(23, 59, 59, 999);
+
+            loadReports();
+        }
+
+        function loadReports() {
+            const items = JSON.parse(localStorage.getItem('items')) || [];
+            const categories = JSON.parse(localStorage.getItem('categories')) || [];
+            let invoices = JSON.parse(localStorage.getItem('invoices')) || [];
+
+            invoices = filterDataByPeriod(invoices);
+
+            // Calculate KPIs
+            const totalRevenue = invoices.reduce((sum, inv) => sum + inv.totalPrice, 0);
+            const avgInvoice = invoices.length > 0 ? totalRevenue / invoices.length : 0;
+            const maxInvoice = invoices.length > 0 ? Math.max(...invoices.map(i => i.totalPrice)) : 0;
+
+            document.getElementById('totalRevenueKPI').textContent = totalRevenue.toFixed(2) + ' ج.م';
+            document.getElementById('totalInvoicesKPI').textContent = invoices.length;
+            document.getElementById('avgInvoiceKPI').textContent = avgInvoice.toFixed(2) + ' ج.م';
+            document.getElementById('maxInvoiceKPI').textContent = maxInvoice.toFixed(2) + ' ج.م';
+
+            // General Statistics
+            const totalBooks = items.reduce((sum, item) => sum + item.quantity, 0);
+            let statsHtml = `
+                <div class="stat-item">
+                    <span>إجمالي الكتب:</span>
+                    <span class="value">${totalBooks}</span>
+                </div>
+                <div class="stat-item">
+                    <span>عدد الأصناف:</span>
+                    <span class="value">${categories.length}</span>
+                </div>
+                <div class="stat-item">
+                    <span>إجمالي الفواتير:</span>
+                    <span class="value">${invoices.length}</span>
+                </div>
+                <div class="stat-item">
+                    <span>إجمالي الإيرادات:</span>
+                    <span class="value">${totalRevenue.toFixed(2)} ج.م</span>
+                </div>
+            `;
+            document.getElementById('statistics').innerHTML = statsHtml;
+
+            // Daily/Period Summary
+            let totalItems = 0;
+            invoices.forEach(inv => {
+                totalItems += inv.itemsDetail.reduce((sum, item) => sum + item.quantity, 0);
+            });
+
+            let summaryHtml = `
+                <div class="stat-item">
+                    <span>عدد العمليات:</span>
+                    <span class="value">${invoices.length}</span>
+                </div>
+                <div class="stat-item">
+                    <span>الإجمالي:</span>
+                    <span class="value">${totalRevenue.toFixed(2)} ج.م</span>
+                </div>
+                <div class="stat-item">
+                    <span>عدد الكتب المباعة:</span>
+                    <span class="value">${totalItems}</span>
+                </div>
+            `;
+            document.getElementById('dailySummary').innerHTML = summaryHtml;
+
+            // Low Stock Summary
+            const lowStock = items.filter(item => item.quantity < 5 && item.quantity > 0);
+            let lowStockHtml = '';
+            if (lowStock.length === 0) {
+                lowStockHtml = '<p style="color: var(--success-color); text-align: center;">جميع المنتجات متوفرة ✓</p>';
+            } else {
+                lowStockHtml = `<p style="color: var(--danger-color);">⚠️ ${lowStock.length} منتج بمخزون منخفض</p>`;
+                lowStock.slice(0, 5).forEach(item => {
+                    lowStockHtml += `
+                        <div class="stat-item">
+                            <span>${item.name}</span>
+                            <span class="value" style="color: var(--danger-color);">${item.quantity}</span>
+                        </div>
+                    `;
+                });
+            }
+            document.getElementById('lowStockSummary').innerHTML = lowStockHtml;
+
+            // Best Sellers
+            const bestSellers = {};
+            invoices.forEach(invoice => {
+                invoice.itemsDetail.forEach(item => {
+                    bestSellers[item.name] = (bestSellers[item.name] || 0) + item.quantity;
+                });
+            });
+
+            const sortedSellers = Object.entries(bestSellers).sort((a, b) => b[1] - a[1]);
+            let bestSellersHtml = '<thead><tr><th>الكتاب</th><th>المبيعات</th></tr></thead><tbody>';
+            if (sortedSellers.length === 0) {
+                bestSellersHtml += '<tr><td colspan="2" style="text-align: center;">لا توجد مبيعات</td></tr>';
+            } else {
+                sortedSellers.slice(0, 5).forEach(([name, qty]) => {
+                    bestSellersHtml += `<tr><td>${name}</td><td>${qty}</td></tr>`;
+                });
+            }
+            bestSellersHtml += '</tbody>';
+            document.getElementById('bestSellersSmall').innerHTML = bestSellersHtml;
+
+            // Payment Methods
+            const paymentMethods = {};
+            invoices.forEach(invoice => {
+                const method = invoice.paymentMethod || 'نقداً';
+                paymentMethods[method] = (paymentMethods[method] || 0) + invoice.totalPrice;
+            });
+
+            let paymentHtml = '';
+            Object.entries(paymentMethods).forEach(([method, amount]) => {
+                const percentage = (amount / totalRevenue * 100).toFixed(1);
+                paymentHtml += `
+                    <div class="stat-item">
+                        <span>${method}</span>
+                        <span class="value">${amount.toFixed(2)} ج.م (${percentage}%)</span>
+                    </div>
+                `;
+            });
+            if (!paymentHtml) paymentHtml = '<p style="text-align: center;">لا توجد بيانات</p>';
+            document.getElementById('paymentMethods').innerHTML = paymentHtml;
+
+            // User Performance
+            const userPerformance = {};
+            invoices.forEach(invoice => {
+                const cashier = invoice.cashier || 'مجهول';
+                if (!userPerformance[cashier]) {
+                    userPerformance[cashier] = { sales: 0, total: 0 };
+                }
+                userPerformance[cashier].sales += 1;
+                userPerformance[cashier].total += invoice.totalPrice;
+            });
+
+            let userHtml = '';
+            Object.entries(userPerformance).sort((a, b) => b[1].total - a[1].total).slice(0, 5).forEach(([user, data]) => {
+                userHtml += `
+                    <div class="stat-item">
+                        <span>${user}</span>
+                        <span class="value">${data.sales} فاتورة (${data.total.toFixed(2)})</span>
+                    </div>
+                `;
+            });
+            document.getElementById('usersPerformance').innerHTML = userHtml || '<p style="text-align: center;">لا توجد بيانات</p>';
+
+            // Load Charts
+            loadCharts(invoices, items, categories);
+
+            // Load detailed reports
+            loadInvoicesReport();
+            loadCategoriesReport();
+        }
+
+        function loadCharts(invoices, items, categories) {
+            // Chart 1: Daily Sales
+            const dailyData = {};
+            invoices.forEach(inv => {
+                const date = new Date(inv.date).toLocaleDateString('ar-SA');
+                dailyData[date] = (dailyData[date] || 0) + inv.totalPrice;
+            });
+
+            const ctx1 = document.getElementById('salesChart').getContext('2d');
+            if (chartsInstances.sales) chartsInstances.sales.destroy();
+            chartsInstances.sales = new Chart(ctx1, {
+                type: 'line',
+                data: {
+                    labels: Object.keys(dailyData),
+                    datasets: [{
+                        label: 'الإيرادات',
+                        data: Object.values(dailyData),
+                        borderColor: '#667eea',
+                        backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                        tension: 0.1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: { legend: { labels: { font: { size: 12 } } } }
+                }
+            });
+
+            // Chart 2: Payment Methods Pie
+            const paymentMethods = {};
+            invoices.forEach(invoice => {
+                const method = invoice.paymentMethod || 'نقداً';
+                paymentMethods[method] = (paymentMethods[method] || 0) + invoice.totalPrice;
+            });
+
+            const ctx2 = document.getElementById('paymentChart').getContext('2d');
+            if (chartsInstances.payment) chartsInstances.payment.destroy();
+            chartsInstances.payment = new Chart(ctx2, {
+                type: 'doughnut',
+                data: {
+                    labels: Object.keys(paymentMethods),
+                    datasets: [{
+                        data: Object.values(paymentMethods),
+                        backgroundColor: ['#667eea', '#764ba2', '#f093fb', '#4facfe']
+                    }]
+                },
+                options: { responsive: true, maintainAspectRatio: true }
+            });
+
+            // Chart 3: Top Categories
+            const categoryData = {};
+            invoices.forEach(invoice => {
+                invoice.itemsDetail.forEach(item => {
+                    categoryData[item.name] = (categoryData[item.name] || 0) + item.quantity;
+                });
+            });
+
+            const topCategories = Object.entries(categoryData).sort((a, b) => b[1] - a[1]).slice(0, 5);
+            const ctx3 = document.getElementById('categoriesChart').getContext('2d');
+            if (chartsInstances.categories) chartsInstances.categories.destroy();
+            chartsInstances.categories = new Chart(ctx3, {
+                type: 'bar',
+                data: {
+                    labels: topCategories.map(c => c[0]),
+                    datasets: [{
+                        label: 'عدد المبيعات',
+                        data: topCategories.map(c => c[1]),
+                        backgroundColor: '#667eea'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    indexAxis: 'y',
+                    plugins: { legend: { labels: { font: { size: 12 } } } }
+                }
+            });
+
+            // Chart 4: Monthly Trend
+            const monthlyData = {};
+            invoices.forEach(inv => {
+                const date = new Date(inv.date);
+                const month = date.toLocaleDateString('ar-SA', { month: 'long', year: 'numeric' });
+                monthlyData[month] = (monthlyData[month] || 0) + inv.totalPrice;
+            });
+
+            const ctx4 = document.getElementById('monthlyTrendChart').getContext('2d');
+            if (chartsInstances.trend) chartsInstances.trend.destroy();
+            chartsInstances.trend = new Chart(ctx4, {
+                type: 'area',
+                data: {
+                    labels: Object.keys(monthlyData),
+                    datasets: [{
+                        label: 'الإيرادات الشهرية',
+                        data: Object.values(monthlyData),
+                        borderColor: '#764ba2',
+                        backgroundColor: 'rgba(118, 75, 162, 0.1)',
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: { legend: { labels: { font: { size: 12 } } } }
+                }
+            });
+        }
+
+        function populateCategoryFilter() {
+            const categories = JSON.parse(localStorage.getItem('categories')) || [];
+            const categorySelect = document.getElementById('categoryFilter');
+            
+            categories.forEach(cat => {
+                const option = document.createElement('option');
+                option.value = cat.name;
+                option.textContent = cat.name;
+                categorySelect.appendChild(option);
+            });
+        }
+
+        function loadInvoicesReport() {
+            let invoices = JSON.parse(localStorage.getItem('invoices')) || [];
+            invoices = filterDataByPeriod(invoices);
+
+            const categoryFilter = document.getElementById('categoryFilter').value;
+            const paymentFilter = document.getElementById('paymentFilter').value;
+            const dateFilter = document.getElementById('invoiceDateFilter').value;
+
+            let filtered = invoices;
+
+            if (dateFilter) {
+                const filterDate = new Date(dateFilter);
+                filtered = filtered.filter(inv => 
+                    new Date(inv.date).toDateString() === filterDate.toDateString()
+                );
+            }
+
+            if (categoryFilter) {
+                filtered = filtered.filter(inv =>
+                    inv.itemsDetail.some(item => item.name === categoryFilter)
+                );
+            }
+
+            if (paymentFilter) {
+                filtered = filtered.filter(inv => (inv.paymentMethod || 'cash') === paymentFilter);
+            }
+
+            const tbody = document.getElementById('invoicesTableBody');
+            tbody.innerHTML = '';
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align: center;">لا توجد فواتير</td></tr>';
+                return;
+            }
+
+            filtered.forEach(invoice => {
+                const date = new Date(invoice.date);
+                const itemsCount = invoice.itemsDetail.reduce((sum, item) => sum + item.quantity, 0);
+                const paymentMethod = invoice.paymentMethod || 'نقداً';
+
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${invoice.id}</td>
+                    <td>${invoice.customerName}</td>
+                    <td>${date.toLocaleDateString('ar-SA')}</td>
+                    <td>${itemsCount}</td>
+                    <td>${paymentMethod}</td>
+                    <td>${invoice.totalPrice.toFixed(2)} ج.م</td>
+                    <td><button onclick="viewInvoiceDetail('${invoice.id}')" class="btn btn-small btn-primary">عرض</button></td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function loadCategoriesReport() {
+            let invoices = JSON.parse(localStorage.getItem('invoices')) || [];
+            invoices = filterDataByPeriod(invoices);
+
+            const categoryStats = {};
+            const totalRevenue = invoices.reduce((sum, inv) => sum + inv.totalPrice, 0);
+
+            invoices.forEach(invoice => {
+                invoice.itemsDetail.forEach(item => {
+                    if (!categoryStats[item.name]) {
+                        categoryStats[item.name] = { qty: 0, revenue: 0, sales: 0 };
+                    }
+                    categoryStats[item.name].qty += item.quantity;
+                    categoryStats[item.name].revenue += item.price * item.quantity;
+                    categoryStats[item.name].sales += 1;
+                });
+            });
+
+            const tbody = document.getElementById('categoriesTableBody');
+            tbody.innerHTML = '';
+
+            if (Object.keys(categoryStats).length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" style="text-align: center;">لا توجد بيانات</td></tr>';
+                return;
+            }
+
+            Object.entries(categoryStats).sort((a, b) => b[1].revenue - a[1].revenue).forEach(([category, stats]) => {
+                const percentage = ((stats.revenue / totalRevenue) * 100).toFixed(1);
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${category}</td>
+                    <td>${stats.qty}</td>
+                    <td>${stats.sales}</td>
+                    <td>${stats.revenue.toFixed(2)} ج.م</td>
+                    <td>${percentage}%</td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function viewInvoiceDetail(invoiceId) {
+            const invoices = JSON.parse(localStorage.getItem('invoices')) || [];
+            const invoice = invoices.find(i => i.id === invoiceId);
+
+            if (!invoice) return;
+
+            const date = new Date(invoice.date);
+            let html = `
+                <div class="sale-detail">
+                    <div class="detail-row">
+                        <span>رقم الفاتورة:</span>
+                        <strong>${invoice.id}</strong>
+                    </div>
+                    <div class="detail-row">
+                        <span>اسم العميل:</span>
+                        <strong>${invoice.customerName}</strong>
+                    </div>
+                    <div class="detail-row">
+                        <span>الصراف:</span>
+                        <strong>${invoice.cashier || 'مجهول'}</strong>
+                    </div>
+                    <div class="detail-row">
+                        <span>طريقة الدفع:</span>
+                        <strong>${invoice.paymentMethod || 'نقداً'}</strong>
+                    </div>
+                    <div class="detail-row">
+                        <span>التاريخ والوقت:</span>
+                        <strong>${date.toLocaleString('ar-SA')}</strong>
+                    </div>
+                    <hr style="margin: 1rem 0; border: none; border-top: 2px solid #ecf0f1;">
+                    <h4 style="margin-top: 1rem;">المنتجات:</h4>
+                    <table class="small-table">
+                        <thead>
+                            <tr>
+                                <th>المنتج</th>
+                                <th>السعر</th>
+                                <th>الكمية</th>
+                                <th>الإجمالي</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+            `;
+
+            invoice.itemsDetail.forEach(item => {
+                const itemTotal = item.price * item.quantity;
+                html += `
+                    <tr>
+                        <td>${item.name}</td>
+                        <td>${item.price} ج.م</td>
+                        <td>${item.quantity}</td>
+                        <td>${itemTotal.toFixed(2)} ج.م</td>
+                    </tr>
+                `;
+            });
+
+            html += `
+                        </tbody>
+                    </table>
+                    <hr style="margin: 1rem 0;">
+                    <div class="detail-row">
+                        <span>الإجمالي الفرعي:</span>
+                        <strong>${invoice.subtotal.toFixed(2)} ج.م</strong>
+                    </div>
+            `;
+
+            if (invoice.includeTax) {
+                html += `
+                    <div class="detail-row">
+                        <span>الضريبة (14%):</span>
+                        <strong>${invoice.tax.toFixed(2)} ج.م</strong>
+                    </div>
+                `;
+            }
+
+            if (invoice.discount > 0) {
+                html += `
+                    <div class="detail-row">
+                        <span>الخصم:</span>
+                        <strong>${invoice.discount.toFixed(2)} ج.م</strong>
+                    </div>
+                `;
+            }
+
+            html += `
+                    <div class="detail-row total">
+                        <span>الإجمالي النهائي:</span>
+                        <strong>${invoice.totalPrice.toFixed(2)} ج.م</strong>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('invoiceDetails').innerHTML = html;
+            document.getElementById('invoiceModal').style.display = 'block';
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+
+        function filterInvoicesReport() {
+            loadInvoicesReport();
+        }
+
+        function toggleExportMenu() {
+            const dropdown = document.getElementById('exportDropdown');
+            dropdown.classList.toggle('show');
+        }
+
+        function exportCSV() {
+            let invoices = JSON.parse(localStorage.getItem('invoices')) || [];
+            invoices = filterDataByPeriod(invoices);
+
+            let csv = 'رقم الفاتورة,العميل,التاريخ,عدد الكتب,طريقة الدفع,الإجمالي\n';
+            invoices.forEach(inv => {
+                const date = new Date(inv.date).toLocaleDateString('ar-SA');
+                const itemsCount = inv.itemsDetail.reduce((sum, item) => sum + item.quantity, 0);
+                csv += `${inv.id},"${inv.customerName}",${date},${itemsCount},"${inv.paymentMethod || 'نقداً'}",${inv.totalPrice.toFixed(2)}\n`;
+            });
+
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = 'reports.csv';
+            link.click();
+        }
+
+        function exportJSON() {
+            let invoices = JSON.parse(localStorage.getItem('invoices')) || [];
+            invoices = filterDataByPeriod(invoices);
+
+            const data = {
+                timestamp: new Date().toISOString(),
+                totalInvoices: invoices.length,
+                totalRevenue: invoices.reduce((sum, inv) => sum + inv.totalPrice, 0),
+                invoices: invoices
+            };
+
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = 'reports.json';
+            link.click();
+        }
+
+        function printReport() {
+            window.print();
+        }
+
+        function printInvoiceDetail() {
+            const modal = document.getElementById('invoiceModal');
+            const details = document.getElementById('invoiceDetails').innerHTML;
+            
+            const printWindow = window.open('', '', 'height=500,width=800');
+            printWindow.document.write('<html><head><title>تفاصيل الفاتورة</title>');
+            printWindow.document.write('<style>body { font-family: Arial; direction: rtl; } table { width: 100%; border-collapse: collapse; } th, td { border: 1px solid #ddd; padding: 8px; text-align: right; }</style>');
+            printWindow.document.write('</head><body>');
+            printWindow.document.write(details);
+            printWindow.document.write('</body></html>');
+            printWindow.document.close();
+            printWindow.print();
+        }
+
+        function refreshReports() {
+            loadReports();
+            alert('تم تحديث التقارير بنجاح');
+        }
+
+        // Close dropdown when clicking outside
+        window.onclick = function(event) {
+            if (!event.target.matches('.btn-primary') && !event.target.closest('.export-menu')) {
+                const dropdown = document.getElementById('exportDropdown');
+                if (dropdown.classList.contains('show')) {
+                    dropdown.classList.remove('show');
+                }
+            }
+        }
+    </script>
+</body>
+</html>

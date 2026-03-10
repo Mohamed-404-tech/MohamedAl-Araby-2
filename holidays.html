@@ -1,0 +1,1185 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>جدول الإجازات - نظام إدارة المكتبة</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="modern.css">
+    <style>
+        .holidays-page {
+            padding: 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .page-header {
+            margin-bottom: 2.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 2px solid rgba(99, 102, 241, 0.2);
+        }
+
+        .page-header h1 {
+            color: var(--dark-text);
+            margin: 0;
+            font-size: 2.2rem;
+            font-weight: 700;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .stats-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .stat-card {
+            background: var(--gradient-primary);
+            color: white;
+            padding: 2rem;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 8px 20px rgba(124, 58, 237, 0.35);
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 30px rgba(124, 58, 237, 0.45);
+        }
+
+        .stat-label {
+            font-size: 0.95rem;
+            opacity: 0.95;
+            margin-bottom: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .controls-section {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.08) 0%, rgba(102, 126, 234, 0.05) 100%);
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 2.5rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            display: flex;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+            align-items: center;
+            border: 1.5px solid rgba(99, 102, 241, 0.25);
+        }
+
+        .view-toggle {
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        .toggle-btn {
+            padding: 0.75rem 1.5rem;
+            border: 2px solid rgba(99, 102, 241, 0.3);
+            background: rgba(26, 31, 54, 0.5);
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            font-weight: 600;
+            transition: all 0.3s;
+            color: var(--dark-text);
+        }
+
+        .toggle-btn.active {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        }
+
+        .filter-section {
+            display: flex;
+            gap: 1.2rem;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .filter-select {
+            padding: 0.75rem 1.2rem;
+            border: 2px solid rgba(99, 102, 241, 0.3);
+            border-radius: 8px;
+            font-size: 0.95rem;
+            background-color: rgba(10, 14, 39, 0.6);
+            color: var(--dark-text);
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .filter-select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+        }
+
+        .calendar-section {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.08) 0%, rgba(102, 126, 234, 0.05) 100%);
+            border-radius: 12px;
+            padding: 2.5rem;
+            margin-bottom: 2.5rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            border: 1.5px solid rgba(99, 102, 241, 0.25);
+        }
+
+        .calendar-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+        }
+
+        .month-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--dark-text);
+            min-width: 200px;
+            text-align: center;
+            letter-spacing: 0.5px;
+        }
+
+        .calendar {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .calendar-header {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .day-name {
+            text-align: center;
+            font-weight: 700;
+            color: white;
+            padding: 1rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 8px;
+            font-size: 0.95rem;
+            letter-spacing: 0.5px;
+        }
+
+        .calendar-days {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 0.5rem;
+        }
+
+        .calendar-day {
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid rgba(99, 102, 241, 0.25);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+            color: var(--dark-text);
+            background: rgba(26, 31, 54, 0.5);
+            font-size: 0.95rem;
+        }
+
+        .calendar-day:hover {
+            border-color: var(--primary-color);
+            background: rgba(99, 102, 241, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .calendar-day.today {
+            background: var(--primary-color);
+            color: white;
+            font-weight: 700;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .calendar-day.holiday {
+            background: linear-gradient(135deg, #e74c3c, #c0392b) !important;
+            color: white;
+            border-color: #c0392b;
+            font-weight: 700;
+        }
+
+        .calendar-day.other-month {
+            color: #7a8ba3;
+            background: rgba(26, 31, 54, 0.2);
+            opacity: 0.6;
+        }
+
+        .list-section {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.08) 0%, rgba(102, 126, 234, 0.05) 100%);
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            display: none;
+            border: 1.5px solid rgba(99, 102, 241, 0.25);
+        }
+
+        .list-section h2 {
+            color: var(--dark-text);
+            font-weight: 700;
+            font-size: 1.3rem;
+            margin-top: 0;
+        }
+
+        .list-section.active {
+            display: block;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+
+        .data-table th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1.2rem;
+            text-align: right;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        .data-table td {
+            padding: 1rem 0.8rem;
+            border-bottom: 1px solid rgba(99, 102, 241, 0.15);
+            font-weight: 500;
+        }
+
+        .data-table tr:hover {
+            background-color: rgba(99, 102, 241, 0.1);
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.6rem 1rem;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: white;
+            letter-spacing: 0.3px;
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            min-height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-weight: 700;
+            min-height: 48px;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-primary:hover {
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: #4a5568;
+            color: white;
+            min-height: 48px;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6580;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .btn-danger {
+            background: #e74c3c;
+            color: white;
+            min-height: 44px;
+        }
+
+        .btn-danger:hover {
+            background: #c0392b;
+            box-shadow: 0 4px 12px rgba(231, 76, 60, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .btn-small {
+            padding: 0.6rem 1rem;
+            font-size: 0.85rem;
+            min-height: auto;
+            font-weight: 600;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.4);
+            overflow-y: auto;
+        }
+
+        .modal-content {
+            background-color: #1a1f36;
+            margin: 5% auto;
+            padding: 2.5rem;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 600px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            border: 1px solid rgba(99, 102, 241, 0.2);
+        }
+
+        .modal-content h2 {
+            color: var(--dark-text);
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-top: 0;
+            margin-bottom: 1.5rem;
+        }
+
+        .close {
+            color: #aaa;
+            float: left;
+            font-size: 2rem;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .close:hover {
+            color: black;
+        }
+
+        .form-group {
+            margin-bottom: 1.75rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.75rem;
+            color: var(--dark-text);
+            font-weight: 700;
+            font-size: 1rem;
+            letter-spacing: 0.3px;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 1rem;
+            border: 2px solid rgba(99, 102, 241, 0.2);
+            border-radius: 8px;
+            font-size: 1rem;
+            font-family: inherit;
+            background: rgba(10, 14, 39, 0.6);
+            color: var(--dark-text);
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+            background: rgba(10, 14, 39, 0.8);
+        }
+
+        .form-buttons {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2.5rem;
+        }
+
+        .form-buttons button {
+            flex: 1;
+            min-height: 48px;
+            font-weight: 700;
+            font-size: 1rem;
+        }
+
+        .upcoming-holidays {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.08) 0%, rgba(102, 126, 234, 0.05) 100%);
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 2.5rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            border: 1.5px solid rgba(99, 102, 241, 0.25);
+        }
+
+        .upcoming-holidays h2 {
+            color: var(--dark-text);
+            border-bottom: 3px solid var(--primary-color);
+            padding-bottom: 1rem;
+            margin-top: 0;
+            font-weight: 700;
+            font-size: 1.3rem;
+        }
+
+        .holiday-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem;
+            border-bottom: 1px solid rgba(99, 102, 241, 0.15);
+            transition: all 0.3s ease;
+        }
+
+        .holiday-item:hover {
+            background: rgba(99, 102, 241, 0.08);
+        }
+
+        .holiday-item:last-child {
+            border-bottom: none;
+        }
+
+        .holiday-info {
+            flex: 1;
+        }
+
+        .holiday-name {
+            font-weight: 700;
+            color: var(--dark-text);
+            margin-bottom: 0.5rem;
+            font-size: 1.05rem;
+        }
+
+        .holiday-dates {
+            font-size: 0.95rem;
+            color: #a0aec0;
+            font-weight: 500;
+        }
+
+        .holiday-days {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 0.6rem 1.2rem;
+            border-radius: 8px;
+            font-weight: 700;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        }
+
+        .days-count {
+            color: #a0aec0;
+            font-size: 0.9rem;
+            font-weight: 500;
+            margin-top: 0.3rem;
+        }
+
+        .export-menu {
+            position: relative;
+            display: inline-block;
+        }
+
+        .export-dropdown {
+            position: absolute;
+            background-color: #1a1f36;
+            min-width: 160px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+            padding: 0;
+            z-index: 1;
+            border-radius: 8px;
+            overflow: hidden;
+            display: none;
+            top: 100%;
+            right: 0;
+            border: 1px solid rgba(99, 102, 241, 0.2);
+        }
+
+        .export-dropdown.show {
+            display: block;
+        }
+
+        .export-dropdown a {
+            color: var(--dark-text);
+            padding: 1rem;
+            text-decoration: none;
+            display: block;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+
+        .export-dropdown a:hover {
+            background-color: rgba(99, 102, 241, 0.15);
+            padding-right: 1.3rem;
+        }
+
+        .footer {
+            background: #2c3e50;
+            color: white;
+            text-align: center;
+            padding: 2rem;
+            margin-top: 3rem;
+            font-weight: 500;
+        }
+
+        @media (max-width: 768px) {
+            .stats-section {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .calendar-day {
+                font-size: 0.85rem;
+            }
+
+            .holiday-item {
+                flex-direction: column;
+                gap: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-container">
+            <div class="dropdown-menu">
+                <button class="dropdown-btn" onclick="toggleDropdown()">☰ القائمة الرئيسية</button>
+                <div class="dropdown-content" id="dropdownContent">
+                    <div class="dropdown-section">
+                        <div class="dropdown-user-info">
+                            <div class="dropdown-user-name" id="dropdownUserName">جاري التحميل...</div>
+                            <div class="dropdown-user-role" id="dropdownUserRole">المستخدم</div>
+                        </div>
+                    </div>
+
+                    <div class="dropdown-divider"></div>
+
+                    <div class="dropdown-section">
+                        <div class="dropdown-title">📚 الأقسام الرئيسية</div>
+                        <ul class="dropdown-links">
+                            <li><a href="index.html">🏠 الرئيسية</a></li>
+                            <li><a href="manage-accounts.html">👥 إدارة الحسابات</a></li>
+                            <li><a href="cashier.html">💳 الكاشير</a></li>
+                            <li><a href="inventory.html">📦 المخزون</a></li>
+                            <li><a href="categories.html">🏷️ الأصناف</a></li>
+                        </ul>
+                    </div>
+
+                    <div class="dropdown-section">
+                        <div class="dropdown-title">📊 التقارير والإدارة</div>
+                        <ul class="dropdown-links">
+                            <li><a href="reports.html">📊 التقارير</a></li>
+                            <li><a href="holidays.html">🏖️ الإجازات</a></li>
+                        </ul>
+                    </div>
+
+                    <div class="dropdown-divider"></div>
+
+                    <div class="dropdown-section">
+                        <a href="#" onclick="logout(event)" class="dropdown-logout">تسجيل الخروج</a>
+                    </div>
+                </div>
+            </div>
+            <div class="navbar-brand">📚 متجر التعليم</div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="holidays-page">
+            <div class="page-header">
+                <h1>🏖️ جدول الإجازات والعطل</h1>
+                <div class="header-actions">
+                    <button onclick="openHolidayForm()" class="btn btn-primary">➕ إضافة إجازة</button>
+                    <div class="export-menu">
+                        <button onclick="toggleExportMenu()" class="btn btn-secondary">📥 تصدير</button>
+                        <div id="exportDropdown" class="export-dropdown">
+                            <a onclick="exportCSV()">📄 CSV</a>
+                            <a onclick="exportJSON()">⚙️ JSON</a>
+                            <a onclick="printHolidays()">🖨️ طباعة</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Statistics Section -->
+            <div class="stats-section">
+                <div class="stat-card">
+                    <div class="stat-label">إجمالي الإجازات</div>
+                    <div class="stat-value" id="totalHolidayStat">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">إجمالي أيام الإجازة</div>
+                    <div class="stat-value" id="totalDaysStat">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">الإجازات القادمة</div>
+                    <div class="stat-value" id="upcomingStatStat">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">الإجازات الجارية</div>
+                    <div class="stat-value" id="ongoingStatStat">0</div>
+                </div>
+            </div>
+
+            <!-- Upcoming Holidays Alert -->
+            <div class="upcoming-holidays">
+                <h2>⏰ الإجازات القادمة خلال 30 يوماً</h2>
+                <div id="upcomingHolidaysList">
+                    <p style="text-align: center; color: #666;">جاري التحميل...</p>
+                </div>
+            </div>
+
+            <!-- Controls Section -->
+            <div class="controls-section">
+                <div class="view-toggle">
+                    <button class="toggle-btn active" onclick="changeView('calendar')">📅 عرض التقويم</button>
+                    <button class="toggle-btn" onclick="changeView('list')">📋 عرض القائمة</button>
+                </div>
+
+                <div class="filter-section">
+                    <select id="typeFilter" class="filter-select" onchange="applyFilters()">
+                        <option value="">جميع الأنواع</option>
+                        <option value="عطلة رسمية">عطلة رسمية</option>
+                        <option value="إجازة موظف">إجازة موظف</option>
+                        <option value="عطل محل">عطل محل</option>
+                        <option value="إجازة مرضية">إجازة مرضية</option>
+                        <option value="أخرى">أخرى</option>
+                    </select>
+
+                    <select id="yearFilter" class="filter-select" onchange="applyFilters()">
+                        <option value="">اختر السنة</option>
+                    </select>
+
+                    <input type="text" id="searchInput" class="filter-select" placeholder="🔍 بحث عن إجازة..." onkeyup="applyFilters()">
+                    
+                    <button onclick="resetFilters()" class="btn btn-secondary btn-small">🔄 إعادة تعيين</button>
+                </div>
+            </div>
+
+            <!-- Calendar View -->
+            <div id="calendarView" class="calendar-section active">
+                <div class="calendar-controls">
+                    <button onclick="previousMonth()" class="btn btn-secondary">← السابق</button>
+                    <span id="currentMonth" class="month-title">جاري التحميل...</span>
+                    <button onclick="nextMonth()" class="btn btn-secondary">التالي →</button>
+                </div>
+                
+                <div class="calendar-header">
+                    <div class="day-name">السبت</div>
+                    <div class="day-name">الأحد</div>
+                    <div class="day-name">الاثنين</div>
+                    <div class="day-name">الثلاثاء</div>
+                    <div class="day-name">الأربعاء</div>
+                    <div class="day-name">الخميس</div>
+                    <div class="day-name">الجمعة</div>
+                </div>
+                <div id="calendarDays" class="calendar-days"></div>
+            </div>
+
+            <!-- List View -->
+            <div id="listView" class="list-section">
+                <h2>قائمة الإجازات</h2>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>اسم الإجازة</th>
+                            <th>تاريخ البداية</th>
+                            <th>تاريخ النهاية</th>
+                            <th>عدد الأيام</th>
+                            <th>النوع</th>
+                            <th>الملاحظات</th>
+                            <th>الإجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody id="holidaysBody">
+                        <tr><td colspan="7" style="text-align: center;">جاري التحميل...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Holiday Modal -->
+    <div id="holidayModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeHolidayForm()">&times;</span>
+            <h2 id="holidayFormTitle">إضافة إجازة جديدة</h2>
+            <form id="holidayForm" onsubmit="saveHoliday(event)">
+                <input type="hidden" id="holidayId">
+                
+                <div class="form-group">
+                    <label>اسم الإجازة</label>
+                    <input type="text" id="holidayName" required placeholder="مثال: عيد الفطر، عطلة عامة...">
+                </div>
+
+                <div class="form-group">
+                    <label>تاريخ البداية</label>
+                    <input type="date" id="startDate" required>
+                </div>
+
+                <div class="form-group">
+                    <label>تاريخ النهاية</label>
+                    <input type="date" id="endDate" required>
+                </div>
+
+                <div class="form-group">
+                    <label>نوع الإجازة</label>
+                    <select id="holidayType" required>
+                        <option value="">اختر النوع</option>
+                        <option value="عطلة رسمية">🏛️ عطلة رسمية</option>
+                        <option value="إجازة موظف">👤 إجازة موظف</option>
+                        <option value="عطل محل">🏪 عطل محل</option>
+                        <option value="إجازة مرضية">🏥 إجازة مرضية</option>
+                        <option value="أخرى">❓ أخرى</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>الملاحظات</label>
+                    <textarea id="holidayNotes" placeholder="أضف أي ملاحظات إضافية..." rows="3"></textarea>
+                </div>
+
+                <div class="form-buttons">
+                    <button type="submit" class="btn btn-primary">💾 حفظ</button>
+                    <button type="button" onclick="closeHolidayForm()" class="btn btn-secondary">إلغاء</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <p>&copy; 2026 نظام إدارة المكتبة - جميع الحقوق محفوظة</p>
+    </footer>
+
+    <script src="app.js"></script>
+    <script src="storage.js"></script>
+    <script src="lang.js"></script>
+    <script src="auth.js"></script>
+    <script>
+        let currentDate = new Date();
+        let allHolidays = [];
+        let filteredHolidays = [];
+
+        document.addEventListener('DOMContentLoaded', () => {
+            checkPageAccess(['manage_users']);
+            addUserBar();
+            loadAllHolidays();
+            updateStatistics();
+            renderCalendar();
+            loadUpcomingHolidays();
+            populateYearFilter();
+        });
+
+        function loadAllHolidays() {
+            allHolidays = JSON.parse(localStorage.getItem('holidays')) || [];
+            filteredHolidays = [...allHolidays];
+            loadHolidaysList();
+        }
+
+        function updateStatistics() {
+            const holidays = JSON.parse(localStorage.getItem('holidays')) || [];
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+
+            let totalDays = 0;
+            let upcomingCount = 0;
+            let ongoingCount = 0;
+
+            holidays.forEach(holiday => {
+                const start = new Date(holiday.startDate);
+                const end = new Date(holiday.endDate);
+                
+                const days = Math.ceil((end - start) / (1000 * 60 * 60 * 24)) + 1;
+                totalDays += days;
+
+                if (end >= today && start > today) {
+                    upcomingCount++;
+                }
+                
+                if (start <= today && end >= today) {
+                    ongoingCount++;
+                }
+            });
+
+            document.getElementById('totalHolidayStat').textContent = holidays.length;
+            document.getElementById('totalDaysStat').textContent = totalDays;
+            document.getElementById('upcomingStatStat').textContent = upcomingCount;
+            document.getElementById('ongoingStatStat').textContent = ongoingCount;
+        }
+
+        function loadUpcomingHolidays() {
+            const holidays = JSON.parse(localStorage.getItem('holidays')) || [];
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            const in30Days = new Date(today);
+            in30Days.setDate(in30Days.getDate() + 30);
+
+            const upcoming = holidays.filter(h => {
+                const start = new Date(h.startDate);
+                return start >= today && start <= in30Days;
+            }).sort((a, b) => new Date(a.startDate) - new Date(b.startDate));
+
+            const container = document.getElementById('upcomingHolidaysList');
+            if (upcoming.length === 0) {
+                container.innerHTML = '<p style="text-align: center; color: #27ae60;">✓ لا توجد إجازات قادمة خلال 30 يوماً</p>';
+                return;
+            }
+
+            container.innerHTML = upcoming.map(holiday => {
+                const start = new Date(holiday.startDate);
+                const end = new Date(holiday.endDate);
+                const days = Math.ceil((end - start) / (1000 * 60 * 60 * 24)) + 1;
+                const typeColor = getTypeColor(holiday.type);
+
+                return `
+                    <div class="holiday-item">
+                        <div class="holiday-info">
+                            <div class="holiday-name">${holiday.name}</div>
+                            <div class="holiday-dates">من ${start.toLocaleDateString('ar-SA')} إلى ${end.toLocaleDateString('ar-SA')}</div>
+                            <div class="days-count">(${days} أيام)</div>
+                        </div>
+                        <div style="text-align: center;">
+                            <span class="badge" style="background-color: ${typeColor}">${holiday.type}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function populateYearFilter() {
+            const holidays = JSON.parse(localStorage.getItem('holidays')) || [];
+            const years = new Set();
+
+            holidays.forEach(h => {
+                years.add(new Date(h.startDate).getFullYear());
+            });
+
+            const yearFilter = document.getElementById('yearFilter');
+            Array.from(years).sort().reverse().forEach(year => {
+                const option = document.createElement('option');
+                option.value = year;
+                option.textContent = year;
+                yearFilter.appendChild(option);
+            });
+        }
+
+        function getTypeColor(type) {
+            const colors = {
+                'عطلة رسمية': '#e74c3c',
+                'إجازة موظف': '#3498db',
+                'عطل محل': '#f39c12',
+                'إجازة مرضية': '#9b59b6',
+                'أخرى': '#95a5a6'
+            };
+            return colors[type] || '#95a5a6';
+        }
+
+        function renderCalendar() {
+            const year = currentDate.getFullYear();
+            const month = currentDate.getMonth();
+
+            const monthNames = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
+                                'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+            document.getElementById('currentMonth').textContent = `${monthNames[month]} ${year}`;
+
+            const holidays = filteredHolidays;
+            const firstDay = new Date(year, month, 1);
+            const lastDay = new Date(year, month + 1, 0);
+
+            let startDate = 1 - firstDay.getDay();
+            let date = 1;
+            let nextMonthDate = 1;
+
+            const daysDiv = document.getElementById('calendarDays');
+            daysDiv.innerHTML = '';
+
+            for (let i = 0; i < 42; i++) {
+                const dayDiv = document.createElement('div');
+                dayDiv.className = 'calendar-day';
+
+                let currentDay, displayMonth, displayYear;
+
+                if (i < firstDay.getDay()) {
+                    currentDay = new Date(year, month, startDate).getDate();
+                    dayDiv.textContent = currentDay;
+                    dayDiv.className += ' other-month';
+                    startDate++;
+                } else if (date <= lastDay.getDate()) {
+                    currentDay = date;
+                    displayMonth = month;
+                    displayYear = year;
+                    dayDiv.textContent = currentDay;
+
+                    const currentDateObj = new Date(displayYear, displayMonth, currentDay);
+                    const hasHoliday = holidays.some(h => {
+                        const start = new Date(h.startDate);
+                        const end = new Date(h.endDate);
+                        return currentDateObj >= start && currentDateObj <= end;
+                    });
+
+                    if (hasHoliday) {
+                        dayDiv.className += ' holiday';
+                    }
+
+                    if (currentDay === new Date().getDate() && month === new Date().getMonth() && year === new Date().getFullYear()) {
+                        dayDiv.className += ' today';
+                    }
+
+                    date++;
+                } else {
+                    currentDay = nextMonthDate;
+                    dayDiv.textContent = currentDay;
+                    dayDiv.className += ' other-month';
+                    nextMonthDate++;
+                }
+
+                daysDiv.appendChild(dayDiv);
+            }
+        }
+
+        function previousMonth() {
+            currentDate.setMonth(currentDate.getMonth() - 1);
+            renderCalendar();
+        }
+
+        function nextMonth() {
+            currentDate.setMonth(currentDate.getMonth() + 1);
+            renderCalendar();
+        }
+
+        function loadHolidaysList() {
+            const tbody = document.getElementById('holidaysBody');
+            tbody.innerHTML = '';
+
+            if (filteredHolidays.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align: center;">لا توجد إجازات محددة</td></tr>';
+                return;
+            }
+
+            filteredHolidays.sort((a, b) => new Date(a.startDate) - new Date(b.startDate)).forEach(holiday => {
+                const start = new Date(holiday.startDate);
+                const end = new Date(holiday.endDate);
+                const days = Math.ceil((end - start) / (1000 * 60 * 60 * 24)) + 1;
+
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${holiday.name}</td>
+                    <td>${start.toLocaleDateString('ar-SA')}</td>
+                    <td>${end.toLocaleDateString('ar-SA')}</td>
+                    <td><strong>${days}</strong></td>
+                    <td><span class="badge" style="background-color: ${getTypeColor(holiday.type)}">${holiday.type}</span></td>
+                    <td>${holiday.notes || '-'}</td>
+                    <td>
+                        <button onclick="editHoliday('${holiday.id}')" class="btn btn-small btn-primary">✏️</button>
+                        <button onclick="deleteHoliday('${holiday.id}')" class="btn btn-small btn-danger">🗑️</button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function applyFilters() {
+            const typeFilter = document.getElementById('typeFilter').value;
+            const yearFilter = document.getElementById('yearFilter').value;
+            const searchInput = document.getElementById('searchInput').value.toLowerCase();
+
+            filteredHolidays = allHolidays.filter(holiday => {
+                const matchType = !typeFilter || holiday.type === typeFilter;
+                const matchYear = !yearFilter || new Date(holiday.startDate).getFullYear() == yearFilter;
+                const matchSearch = !searchInput || holiday.name.toLowerCase().includes(searchInput);
+
+                return matchType && matchYear && matchSearch;
+            });
+
+            loadHolidaysList();
+            renderCalendar();
+        }
+
+        function resetFilters() {
+            document.getElementById('typeFilter').value = '';
+            document.getElementById('yearFilter').value = '';
+            document.getElementById('searchInput').value = '';
+            applyFilters();
+        }
+
+        function changeView(view) {
+            document.querySelectorAll('.toggle-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+
+            const calendarView = document.getElementById('calendarView');
+            const listView = document.getElementById('listView');
+
+            if (view === 'calendar') {
+                calendarView.style.display = 'block';
+                listView.classList.remove('active');
+            } else {
+                calendarView.style.display = 'none';
+                listView.classList.add('active');
+            }
+        }
+
+        function openHolidayForm() {
+            document.getElementById('holidayId').value = '';
+            document.getElementById('holidayForm').reset();
+            document.getElementById('holidayFormTitle').textContent = 'إضافة إجازة جديدة';
+            document.getElementById('holidayModal').style.display = 'block';
+        }
+
+        function editHoliday(id) {
+            const holiday = allHolidays.find(h => h.id === id);
+
+            if (holiday) {
+                document.getElementById('holidayId').value = holiday.id;
+                document.getElementById('holidayName').value = holiday.name;
+                document.getElementById('startDate').value = holiday.startDate;
+                document.getElementById('endDate').value = holiday.endDate;
+                document.getElementById('holidayType').value = holiday.type;
+                document.getElementById('holidayNotes').value = holiday.notes || '';
+                document.getElementById('holidayFormTitle').textContent = 'تعديل الإجازة';
+                document.getElementById('holidayModal').style.display = 'block';
+            }
+        }
+
+        function saveHoliday(e) {
+            e.preventDefault();
+            let holidays = JSON.parse(localStorage.getItem('holidays')) || [];
+
+            const holidayId = document.getElementById('holidayId').value;
+            const formData = {
+                name: document.getElementById('holidayName').value,
+                startDate: document.getElementById('startDate').value,
+                endDate: document.getElementById('endDate').value,
+                type: document.getElementById('holidayType').value,
+                notes: document.getElementById('holidayNotes').value
+            };
+
+            if (new Date(formData.startDate) > new Date(formData.endDate)) {
+                alert('تاريخ البداية يجب أن يكون قبل تاريخ النهاية');
+                return;
+            }
+
+            if (holidayId) {
+                const holiday = holidays.find(h => h.id === holidayId);
+                if (holiday) {
+                    Object.assign(holiday, formData);
+                }
+            } else {
+                holidays.push({
+                    id: Date.now().toString(),
+                    ...formData
+                });
+            }
+
+            localStorage.setItem('holidays', JSON.stringify(holidays));
+            closeHolidayForm();
+            loadAllHolidays();
+            updateStatistics();
+            renderCalendar();
+            loadUpcomingHolidays();
+            alert('تم حفظ الإجازة بنجاح');
+        }
+
+        function deleteHoliday(id) {
+            if (confirm('هل أنت متأكد من حذف هذه الإجازة؟')) {
+                let holidays = JSON.parse(localStorage.getItem('holidays')) || [];
+                holidays = holidays.filter(h => h.id !== id);
+                localStorage.setItem('holidays', JSON.stringify(holidays));
+                loadAllHolidays();
+                updateStatistics();
+                renderCalendar();
+                loadUpcomingHolidays();
+            }
+        }
+
+        function closeHolidayForm() {
+            document.getElementById('holidayModal').style.display = 'none';
+        }
+
+        function toggleExportMenu() {
+            const dropdown = document.getElementById('exportDropdown');
+            dropdown.classList.toggle('show');
+        }
+
+        function exportCSV() {
+            let csv = 'اسم الإجازة,تاريخ البداية,تاريخ النهاية,عدد الأيام,النوع,الملاحظات\n';
+            
+            allHolidays.forEach(h => {
+                const start = new Date(h.startDate);
+                const end = new Date(h.endDate);
+                const days = Math.ceil((end - start) / (1000 * 60 * 60 * 24)) + 1;
+                
+                csv += `"${h.name}",${start.toLocaleDateString('ar-SA')},${end.toLocaleDateString('ar-SA')},${days},"${h.type}","${h.notes || ''}"\n`;
+            });
+
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = 'holidays.csv';
+            link.click();
+        }
+
+        function exportJSON() {
+            const data = {
+                timestamp: new Date().toISOString(),
+                totalHolidays: allHolidays.length,
+                holidays: allHolidays
+            };
+
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = 'holidays.json';
+            link.click();
+        }
+
+        function printHolidays() {
+            window.print();
+        }
+
+        window.onclick = function(event) {
+            const modal = document.getElementById('holidayModal');
+            if (event.target === modal) {
+                modal.style.display = 'none';
+            }
+
+            if (!event.target.closest('.export-menu')) {
+                const dropdown = document.getElementById('exportDropdown');
+                if (dropdown.classList.contains('show')) {
+                    dropdown.classList.remove('show');
+                }
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>أداء الموظفين - نظام إدارة المكتبة</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="modern.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-container">
+            <div class="dropdown-menu">
+                <button class="dropdown-btn" onclick="toggleDropdown()">☰ القائمة الرئيسية</button>
+                <div class="dropdown-content" id="dropdownContent">
+                    <div class="dropdown-section">
+                        <div class="dropdown-user-info">
+                            <div class="dropdown-user-name" id="dropdownUserName">جاري التحميل...</div>
+                            <div class="dropdown-user-role" id="dropdownUserRole">المستخدم</div>
+                        </div>
+                    </div>
+
+                    <div class="dropdown-divider"></div>
+
+                    <div class="dropdown-section">
+                        <div class="dropdown-title">📚 الأقسام الرئيسية</div>
+                        <ul class="dropdown-links">
+                            <li><a href="index.html">🏠 الرئيسية</a></li>
+                            <li><a href="cashier.html">💳 الكاشير</a></li>
+                            <li><a href="inventory.html">📦 المخزون</a></li>
+                            <li><a href="categories.html">🏷️ الأصناف</a></li>
+                            <li><a href="reports.html">📊 التقارير</a></li>
+                            <li><a href="holidays.html">🏖️ الإجازات</a></li>
+                        </ul>
+                    </div>
+
+                    <div class="dropdown-section">
+                        <div class="dropdown-title">⚙️ الإدارة والتحكم</div>
+                        <ul class="dropdown-links">
+                            <li><a href="admin-dashboard.html">⚙️ لوحة المتابعة</a></li>
+                            <li><a href="users-management.html">👥 إدارة المستخدمين</a></li>
+                            <li><a href="permissions.html">🔐 الصلاحيات</a></li>
+                            <li><a href="performance.html">📈 أداء الموظفين</a></li>
+                        </ul>
+                    </div>
+
+                    <div class="dropdown-divider"></div>
+
+                    <div class="dropdown-section">
+                        <a href="#" onclick="logout(event)" class="dropdown-logout">تسجيل الخروج</a>
+                    </div>
+                </div>
+            </div>
+            <div class="navbar-brand">📈 أداء الموظفين</div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="management-page">
+            <div class="page-header">
+                <h1>تقييم أداء الموظفين</h1>
+            </div>
+
+            <div style="margin-bottom: 2rem;">
+                <h3>📊 ملخص أداء الموظفين</h3>
+                <div class="performance-grid" id="performanceGrid">
+                    <!-- سيتم تحميل بيانات الأداء هنا -->
+                </div>
+            </div>
+
+            <div>
+                <h3>📋 تفاصيل النشاط</h3>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>الموظف</th>
+                            <th>الدور</th>
+                            <th>عمليات البيع</th>
+                            <th>الإجمالي المباع</th>
+                            <th>عمليات الدخول</th>
+                            <th>آخر نشاط</th>
+                        </tr>
+                    </thead>
+                    <tbody id="performanceBody">
+                        <tr><td colspan="6" style="text-align: center;">جاري التحميل...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <p>&copy; 2026 نظام إدارة المكتبة - جميع الحقوق محفوظة</p>
+    </footer>
+
+    <script src="app.js"></script>
+    <script src="storage.js"></script>
+    <script src="lang.js"></script>
+    <script src="auth.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            checkPageAccess(['view_performance']);
+            addUserBar();
+            loadPerformanceData();
+        });
+
+        function loadPerformanceData() {
+            const users = JSON.parse(localStorage.getItem('users')) || [];
+            const activities = JSON.parse(localStorage.getItem('activities')) || [];
+            const sales = JSON.parse(localStorage.getItem('sales')) || [];
+
+            const grid = document.getElementById('performanceGrid');
+            grid.innerHTML = '';
+
+            const tbody = document.getElementById('performanceBody');
+            tbody.innerHTML = '';
+
+            // حساب إحصائيات كل موظف
+            users.forEach(user => {
+                // عمليات البيع
+                const userSales = activities.filter(a => 
+                    a.userId === user.id && a.action === 'make_sale'
+                );
+
+                // إجمالي المبيعات
+                const userSalesTotal = userSales.reduce((sum, sale) => {
+                    const details = sales.find(s => s.id === sale.details?.saleId);
+                    return sum + (details?.totalPrice || 0);
+                }, 0);
+
+                // عمليات الدخول
+                const logins = activities.filter(a => 
+                    a.userId === user.id && a.action === 'login'
+                ).length;
+
+                // آخر نشاط
+                const lastActivity = activities
+                    .filter(a => a.userId === user.id)
+                    .sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp))[0];
+
+                const lastActivityDate = lastActivity 
+                    ? new Date(lastActivity.timestamp).toLocaleDateString('ar-SA')
+                    : '-';
+
+                // حساب التقييم
+                const rating = calculateRating(userSales.length, logins);
+
+                // إضافة بطاقة الأداء
+                if (user.role !== 'admin') {
+                    const card = document.createElement('div');
+                    card.className = 'performance-card';
+                    card.innerHTML = `
+                        <h4>${user.fullName}</h4>
+                        <div class="performance-stat">
+                            <span>عمليات البيع:</span>
+                            <strong>${userSales.length}</strong>
+                        </div>
+                        <div class="performance-stat">
+                            <span>الإجمالي:</span>
+                            <strong>${userSalesTotal.toFixed(2)} ج.م</strong>
+                        </div>
+                        <div class="performance-stat">
+                            <span>التقييم:</span>
+                            <strong>${rating} ⭐</strong>
+                        </div>
+                    `;
+                    grid.appendChild(card);
+                }
+
+                // إضافة صفوف الجدول
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${user.fullName}</td>
+                    <td>${getRoleLabel(user.role)}</td>
+                    <td>${userSales.length}</td>
+                    <td>${userSalesTotal.toFixed(2)} ج.م</td>
+                    <td>${logins}</td>
+                    <td>${lastActivityDate}</td>
+                `;
+                tbody.appendChild(row);
+            });
+
+            if (tbody.children.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align: center;">لا توجد بيانات</td></tr>';
+            }
+        }
+
+        function calculateRating(sales, logins) {
+            // حساب بسيط للتقييم من 1 إلى 5
+            const activityScore = Math.min(5, Math.ceil(logins / 2));
+            const salesScore = Math.min(5, Math.ceil(sales / 5));
+            const average = ((activityScore + salesScore) / 2).toFixed(1);
+            return Math.max(1, average);
+        }
+
+        // إضافة الأنماط
+        const style = document.createElement('style');
+        style.textContent = `
+            .performance-grid {
+                display: grid;
+                grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+                gap: 1.5rem;
+                margin: 2rem 0;
+            }
+
+            .performance-card {
+                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                color: white;
+                border-radius: 10px;
+                padding: 1.5rem;
+                box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            }
+
+            .performance-card h4 {
+                margin: 0 0 1rem 0;
+                font-size: 1.1rem;
+            }
+
+            .performance-stat {
+                display: flex;
+                justify-content: space-between;
+                padding: 0.5rem 0;
+                border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            }
+
+            .performance-stat strong {
+                font-size: 1.2rem;
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>

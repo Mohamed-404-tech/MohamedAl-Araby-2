@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الرئيسية - نظام إدارة المكتبة</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="modern.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <style>
+        .dashboard-container {
+            padding: 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .welcome-header {
+            background: var(--gradient-primary);
+            color: white;
+            padding: 2rem;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .welcome-header h1 {
+            margin: 0 0 0.5rem 0;
+            font-size: 2rem;
+        }
+
+        .welcome-header p {
+            margin: 0 0 0.5rem 0;
+            opacity: 0.95;
+        }
+
+        .user-info {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 1rem;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .user-info-label {
+            font-size: 0.85rem;
+            opacity: 0.9;
+        }
+
+        .user-info-value {
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        .kpi-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .kpi-card {
+            background: rgba(26, 31, 54, 0.6);
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+            transition: all 0.3s;
+            border-right: 4px solid var(--primary-color);
+            border: 1px solid rgba(99, 102, 241, 0.2);
+        }
+
+        .kpi-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 16px rgba(0,0,0,0.15);
+        }
+
+        .kpi-card.danger {
+            border-right-color: var(--danger-color);
+        }
+
+        .kpi-card.warning {
+            border-right-color: var(--warning-color);
+        }
+
+        .kpi-card.success {
+            border-right-color: var(--success-color);
+        }
+
+        .kpi-label {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+        }
+
+        .kpi-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--dark-text);
+            margin-bottom: 0.5rem;
+        }
+
+        .kpi-change {
+            font-size: 0.85rem;
+            color: var(--success-color);
+        }
+
+        .kpi-change.down {
+            color: var(--danger-color);
+        }
+
+        .alerts-section {
+            background: rgba(26, 31, 54, 0.6);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+            border: 1px solid rgba(99, 102, 241, 0.2);
+        }
+
+        .alerts-section h2 {
+            color: var(--dark-text);
+            margin-top: 0;
+            border-bottom: 2px solid var(--primary-color);
+            padding-bottom: 1rem;
+        }
+
+        .alert-item {
+            background: rgba(245, 158, 11, 0.15);
+            border-left: 4px solid var(--warning-color);
+            padding: 1rem;
+            margin-bottom: 0.8rem;
+            border-radius: 6px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .alert-item.critical {
+            background: rgba(239, 68, 68, 0.15);
+            border-left-color: var(--danger-color);
+        }
+
+        .alert-item.info {
+            background: rgba(59, 130, 246, 0.15);
+            border-left-color: #17a2b8;
+        }
+
+        .alert-text {
+            flex: 1;
+        }
+
+        .alert-title {
+            font-weight: bold;
+            margin-bottom: 0.3rem;
+        }
+
+        .alert-count {
+            background: var(--primary-color);
+            color: white;
+            padding: 0.4rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: bold;
+        }
+
+        .charts-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .chart-card {
+            background: rgba(26, 31, 54, 0.6);
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+            border: 1px solid rgba(99, 102, 241, 0.2);
+        }
+
+        .chart-card h3 {
+            color: var(--dark-text);
+            margin-top: 0;
+            border-bottom: 2px solid var(--primary-color);
+            padding-bottom: 1rem;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+        }
+
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .action-card {
+            background: rgba(26, 31, 54, 0.6);
+            border-radius: 12px;
+            padding: 1.5rem;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            color: var(--dark-text);
+            border: 1px solid rgba(99, 102, 241, 0.2);
+        }
+
+        .action-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 16px rgba(0,0,0,0.15);
+            color: var(--primary-color);
+        }
+
+        .action-icon {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .action-title {
+            font-weight: bold;
+            font-size: 0.95rem;
+        }
+
+        .recent-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .recent-card {
+            background: rgba(26, 31, 54, 0.6);
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+            border: 1px solid rgba(99, 102, 241, 0.2);
+        }
+
+        .recent-card h3 {
+            color: var(--dark-text);
+            margin-top: 0;
+            border-bottom: 2px solid var(--primary-color);
+            padding-bottom: 1rem;
+        }
+
+        /* Section Headers Styling */
+        .dashboard-container > div > h2 {
+            font-size: 1.4rem;
+            color: var(--dark-text);
+            margin-top: 0;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            border-bottom: 3px solid var(--primary-color);
+            padding-bottom: 0.8rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+        
+
+        .recent-item {
+            padding: 0.8rem 0;
+            border-bottom: 1px solid rgba(99, 102, 241, 0.2);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .recent-item:last-child {
+            border-bottom: none;
+        }
+
+        .recent-name {
+            font-weight: 500;
+            color: var(--dark-text);
+        }
+
+        .recent-amount {
+            color: var(--success-color);
+            font-weight: bold;
+        }
+
+        .recent-time {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .main-card {
+            background: rgba(26, 31, 54, 0.6);
+            border-radius: 12px;
+            padding: 1.5rem;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            color: var(--dark-text);
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            border: 1px solid rgba(99, 102, 241, 0.2);
+        }
+
+        .main-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 16px rgba(0,0,0,0.15);
+        }
+
+        .main-icon {
+            font-size: 3rem;
+        }
+
+        .main-card h3 {
+            margin: 0;
+            color: #2c3e50;
+        }
+
+        .main-card p {
+            margin: 0;
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .btn {
+            padding: 0.6rem 1.2rem;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s;
+            display: inline-block;
+        }
+
+        .btn:hover {
+            background: var(--primary-dark);
+        }
+
+        .footer {
+            background: #2c3e50;
+            color: white;
+            text-align: center;
+            padding: 2rem;
+            margin-top: 3rem;
+        }
+
+        .empty-message {
+            text-align: center;
+            padding: 1.5rem;
+            color: #95a5a6;
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-container {
+                padding: 1rem;
+            }
+
+            .welcome-header {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .welcome-header h1 {
+                font-size: 1.5rem;
+            }
+
+            .kpi-section {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .charts-section {
+                grid-template-columns: 1fr;
+            }
+
+            .recent-section {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-container">
+            <div class="dropdown-menu">
+                <button class="dropdown-btn" onclick="toggleDropdown()">☰ القائمة الرئيسية</button>
+                <div class="dropdown-content" id="dropdownContent">
+                    <div class="dropdown-section">
+                        <div class="dropdown-user-info">
+                            <div class="dropdown-user-name" id="dropdownUserName">جاري التحميل...</div>
+                            <div class="dropdown-user-role" id="dropdownUserRole">المستخدم</div>
+                        </div>
+                    </div>
+
+                    <div class="dropdown-divider"></div>
+
+                    <div class="dropdown-section">
+                        <div class="dropdown-title">📚 الأقسام الرئيسية</div>
+                        <ul class="dropdown-links">
+                            <li><a href="index.html">🏠 الرئيسية</a></li>
+                            <li><a href="manage-accounts.html">👥 إدارة الحسابات</a></li>
+                            <li><a href="cashier.html">💳 الكاشير</a></li>
+                            <li><a href="inventory.html">📦 المخزون</a></li>
+                            <li><a href="categories.html">🏷️ الأصناف</a></li>
+                        </ul>
+                    </div>
+
+                    <div class="dropdown-section">
+                        <div class="dropdown-title">📊 التقارير والإدارة</div>
+                        <ul class="dropdown-links">
+                            <li><a href="reports.html">📊 التقارير</a></li>
+                            <li><a href="holidays.html">🏖️ الإجازات</a></li>
+                            <li><a href="monitoring-center.html">📡 مركز المراقبة</a></li>
+                        </ul>
+                    </div>
+
+                    <div class="dropdown-divider"></div>
+
+                    <div class="dropdown-section">
+                        <a href="#" onclick="logout(event)" class="dropdown-logout">تسجيل الخروج</a>
+                    </div>
+                </div>
+            </div>
+            <div class="navbar-brand">📚 متجر التعليم</div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="dashboard-container">
+            <!-- Welcome Header -->
+            <div class="welcome-header">
+                <div>
+                    <h1>مرحباً بك في نظام إدارة المكتبة 👋</h1>
+                    <p id="welcomeMessage">إدارة كاملة لمكتبتك بسهولة وكفاءة</p>
+                </div>
+                <div class="user-info">
+                    <div class="user-info-label">المستخدم الحالي</div>
+                    <div class="user-info-value" id="currentUserDisplay">جاري التحميل...</div>
+                </div>
+            </div>
+
+            <!-- Alerts Section (في الأعلى - مهم جداً) -->
+            <div class="alerts-section">
+                <h2>⚡ التنبيهات والإشعارات</h2>
+                <div id="alertsContainer">
+                    <div class="empty-message">جاري تحميل التنبيهات...</div>
+                </div>
+            </div>
+
+            <!-- Quick Actions (الخيارات الأساسية السريعة) -->
+            <div style="margin-bottom: 2rem;">
+                <h2 style="color: var(--dark-text); margin-bottom: 1rem; border-bottom: 2px solid var(--primary-color); padding-bottom: 0.5rem;">🚀 الخيارات الأساسية</h2>
+                <div class="quick-actions">
+                    <a href="cashier.html" class="action-card">
+                        <div class="action-icon">💳</div>
+                        <div class="action-title">إضافة مبيعة</div>
+                    </a>
+
+                    <a href="inventory.html" class="action-card">
+                        <div class="action-icon">📦</div>
+                        <div class="action-title">المخزون</div>
+                    </a>
+
+                    <a href="reports.html" class="action-card">
+                        <div class="action-icon">📊</div>
+                        <div class="action-title">التقارير</div>
+                    </a>
+
+                    <a href="monitoring-center.html" class="action-card">
+                        <div class="action-icon">📡</div>
+                        <div class="action-title">المراقبة</div>
+                    </a>
+                </div>
+            </div>
+
+            <!-- KPI Cards -->
+            <div style="margin-bottom: 2rem;">
+                <h2 style="color: var(--dark-text); margin-bottom: 1rem; border-bottom: 2px solid var(--primary-color); padding-bottom: 0.5rem;">📊 الإحصائيات الرئيسية</h2>
+                <div class="kpi-section">
+                    <div class="kpi-card">
+                        <div class="kpi-label">📚 إجمالي الكتب</div>
+                        <div class="kpi-value" id="totalBooksKPI">0</div>
+                        <div class="kpi-change" id="booksChange">-</div>
+                    </div>
+
+                    <div class="kpi-card success">
+                        <div class="kpi-label">💰 إجمالي الإيرادات</div>
+                        <div class="kpi-value" id="totalRevenueKPI">0</div>
+                        <div class="kpi-change" id="revenueChange">-</div>
+                    </div>
+
+                    <div class="kpi-card">
+                        <div class="kpi-label">📋 عدد الفواتير</div>
+                        <div class="kpi-value" id="totalInvoicesKPI">0</div>
+                        <div class="kpi-change" id="invoicesChange">-</div>
+                    </div>
+
+                    <div class="kpi-card warning">
+                        <div class="kpi-label">⚠️ منتجات منخفضة</div>
+                        <div class="kpi-value" id="lowStockKPI">0</div>
+                        <div class="kpi-change down" id="lowStockChange">-</div>
+                    </div>
+
+                    <div class="kpi-card">
+                        <div class="kpi-label">📅 مبيعات اليوم</div>
+                        <div class="kpi-value" id="todaySalesKPI">0</div>
+                        <div class="kpi-change" id="todayChange">-</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts and Recent Activities Section -->
+            <div style="margin-bottom: 2rem;">
+                <h2 style="color: var(--dark-text); margin-bottom: 1rem; border-bottom: 2px solid var(--primary-color); padding-bottom: 0.5rem;">📈 البيانات والأنشطة</h2>
+                <div class="charts-section">
+                    <div class="chart-card">
+                        <h3>📈 أعلى الكتب مبيعة</h3>
+                        <div class="chart-container">
+                            <canvas id="topBooksChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="chart-card">
+                        <h3>📊 توزيع المبيعات</h3>
+                        <div class="chart-container">
+                            <canvas id="categoriesChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Activities -->
+            <div style="margin-bottom: 2rem;">
+                <h2 style="color: var(--dark-text); margin-bottom: 1rem; border-bottom: 2px solid var(--primary-color); padding-bottom: 0.5rem;">⏱️ آخر الأنشطة</h2>
+                <div class="recent-section">
+                    <div class="recent-card">
+                        <h3>🏆 آخر المبيعات</h3>
+                        <div id="recentInvoices">
+                            <div class="empty-message">لا توجد مبيعات حتى الآن</div>
+                        </div>
+                    </div>
+
+                    <div class="recent-card">
+                        <h3>📚 آخر الإضافات</h3>
+                        <div id="recentItems">
+                            <div class="empty-message">لا توجد إضافات جديدة</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- All Features Access -->
+            <div style="margin-bottom: 2rem;">
+                <h2 style="color: var(--dark-text); margin-bottom: 1rem; border-bottom: 2px solid var(--primary-color); padding-bottom: 0.5rem;">🎯 جميع الميزات</h2>
+                <div class="main-grid">
+                    <a href="cashier.html" class="main-card">
+                        <div class="main-icon">💳</div>
+                        <h3>الكاشير</h3>
+                        <p>نظام بيع سريع وفعال</p>
+                    </a>
+
+                    <a href="inventory.html" class="main-card">
+                        <div class="main-icon">📦</div>
+                        <h3>المخزون</h3>
+                        <p>إدارة المخزون والكميات</p>
+                    </a>
+
+                    <a href="categories.html" class="main-card">
+                        <div class="main-icon">📚</div>
+                        <h3>الأصناف</h3>
+                        <p>إضافة وتعديل الأصناف</p>
+                    </a>
+
+                    <a href="reports.html" class="main-card">
+                        <div class="main-icon">📊</div>
+                        <h3>التقارير</h3>
+                        <p>عرض البيانات والإحصائيات</p>
+                    </a>
+
+                    <a href="manage-accounts.html" class="main-card">
+                        <div class="main-icon">👥</div>
+                        <h3>الحسابات</h3>
+                        <p>إدارة المستخدمين والصلاحيات</p>
+                    </a>
+
+                    <a href="monitoring-center.html" class="main-card">
+                        <div class="main-icon">📡</div>
+                        <h3>المراقبة</h3>
+                        <p>مراقبة جميع النشاطات</p>
+                    </a>
+
+                    <a href="holidays.html" class="main-card">
+                        <div class="main-icon">🏖️</div>
+                        <h3>الإجازات</h3>
+                        <p>إدارة الإجازات والعطل</p>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <p>&copy; 2026 نظام إدارة المكتبة - جميع الحقوق محفوظة</p>
+    </footer>
+
+    <script src="app.js"></script>
+    <script src="storage.js"></script>
+    <script src="lang.js"></script>
+    <script src="auth.js"></script>
+    <script>
+        let chartsInstances = {};
+
+        document.addEventListener('DOMContentLoaded', () => {
+            checkPageAccess();
+            addUserBar();
+            updateDashboard();
+            displayAlerts();
+            displayRecentActivities();
+        });
+
+        function updateDashboard() {
+            const items = JSON.parse(localStorage.getItem('items')) || [];
+            const invoices = JSON.parse(localStorage.getItem('invoices')) || [];
+            const categories = JSON.parse(localStorage.getItem('categories')) || [];
+
+            // Update Current User
+            const user = getCurrentUser();
+            if (user) {
+                document.getElementById('currentUserDisplay').textContent = user.fullName || user.username;
+                document.getElementById('welcomeMessage').textContent = `أهلاً ${user.fullName || user.username}! 👋`;
+            }
+
+            // Total Books
+            const totalBooks = items.reduce((sum, item) => sum + item.quantity, 0);
+            document.getElementById('totalBooksKPI').textContent = totalBooks;
+
+            // Total Revenue
+            const totalRevenue = invoices.reduce((sum, invoice) => sum + invoice.totalPrice, 0);
+            document.getElementById('totalRevenueKPI').textContent = totalRevenue.toFixed(2) + ' ج.م';
+
+            // Total Invoices
+            document.getElementById('totalInvoicesKPI').textContent = invoices.length;
+
+            // Low Stock Items
+            const lowStock = items.filter(item => item.quantity < 5 && item.quantity > 0).length;
+            document.getElementById('lowStockKPI').textContent = lowStock;
+
+            // Today Sales
+            const today = new Date().toDateString();
+            const todayInvoices = invoices.filter(i => new Date(i.date).toDateString() === today);
+            document.getElementById('todaySalesKPI').textContent = todayInvoices.length;
+
+            // Load Charts
+            loadCharts(invoices, items, categories);
+        }
+
+        function loadCharts(invoices, items, categories) {
+            // Top Books Chart
+            const booksSales = {};
+            invoices.forEach(invoice => {
+                invoice.itemsDetail.forEach(item => {
+                    booksSales[item.name] = (booksSales[item.name] || 0) + item.quantity;
+                });
+            });
+
+            const topBooks = Object.entries(booksSales).sort((a, b) => b[1] - a[1]).slice(0, 5);
+
+            const ctx1 = document.getElementById('topBooksChart').getContext('2d');
+            if (chartsInstances.topBooks) chartsInstances.topBooks.destroy();
+            chartsInstances.topBooks = new Chart(ctx1, {
+                type: 'bar',
+                data: {
+                    labels: topBooks.map(b => b[0]),
+                    datasets: [{
+                        label: 'عدد المبيعات',
+                        data: topBooks.map(b => b[1]),
+                        backgroundColor: 'rgb(124, 58, 237)'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    indexAxis: 'y',
+                    plugins: { legend: { display: false } }
+                }
+            });
+
+            // Categories Chart
+            const categoriesSales = {};
+            invoices.forEach(invoice => {
+                invoice.itemsDetail.forEach(item => {
+                    const category = item.name;
+                    categoriesSales[category] = (categoriesSales[category] || 0) + item.quantity;
+                });
+            });
+
+            const ctx2 = document.getElementById('categoriesChart').getContext('2d');
+            if (chartsInstances.categories) chartsInstances.categories.destroy();
+            chartsInstances.categories = new Chart(ctx2, {
+                type: 'doughnut',
+                data: {
+                    labels: Object.keys(categoriesSales),
+                    datasets: [{
+                        data: Object.values(categoriesSales),
+                        backgroundColor: ['rgb(124, 58, 237)', 'rgb(236, 72, 153)', 'rgb(0, 212, 255)', 'rgb(16, 185, 129)', 'rgb(245, 158, 11)', 'rgb(239, 68, 68)']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: 'bottom' } }
+                }
+            });
+        }
+
+        function displayAlerts() {
+            const items = JSON.parse(localStorage.getItem('items')) || [];
+            const holidays = JSON.parse(localStorage.getItem('holidays')) || [];
+
+            let alertsHtml = '';
+
+            // Low Stock Alert
+            const lowStock = items.filter(item => item.quantity < 5 && item.quantity > 0);
+            if (lowStock.length > 0) {
+                alertsHtml += `
+                    <div class="alert-item warning">
+                        <div class="alert-text">
+                            <div class="alert-title">⚠️ منتجات بمخزون منخفض</div>
+                            <div>${lowStock.length} منتج لديها كمية أقل من 5 وحدات</div>
+                        </div>
+                        <div class="alert-count">${lowStock.length}</div>
+                    </div>
+                `;
+            }
+
+            // Out of Stock Alert
+            const outOfStock = items.filter(item => item.quantity === 0);
+            if (outOfStock.length > 0) {
+                alertsHtml += `
+                    <div class="alert-item critical">
+                        <div class="alert-text">
+                            <div class="alert-title">🚨 منتجات نفدت من المخزون</div>
+                            <div>${outOfStock.length} منتج غير متاح حالياً</div>
+                        </div>
+                        <div class="alert-count">${outOfStock.length}</div>
+                    </div>
+                `;
+            }
+
+            // Upcoming Holidays
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            const in7Days = new Date(today);
+            in7Days.setDate(in7Days.getDate() + 7);
+
+            const upcomingHolidays = holidays.filter(h => {
+                const start = new Date(h.startDate);
+                return start >= today && start <= in7Days;
+            });
+
+            if (upcomingHolidays.length > 0) {
+                alertsHtml += `
+                    <div class="alert-item info">
+                        <div class="alert-text">
+                            <div class="alert-title">📅 إجازات قادمة</div>
+                            <div>${upcomingHolidays.length} إجازة خلال الـ 7 أيام القادمة</div>
+                        </div>
+                        <div class="alert-count">${upcomingHolidays.length}</div>
+                    </div>
+                `;
+            }
+
+            if (alertsHtml === '') {
+                alertsHtml = '<div class="empty-message">✓ جميع الأمور على ما يرام!</div>';
+            }
+
+            document.getElementById('alertsContainer').innerHTML = alertsHtml;
+        }
+
+        function displayRecentActivities() {
+            const invoices = JSON.parse(localStorage.getItem('invoices')) || [];
+            const items = JSON.parse(localStorage.getItem('items')) || [];
+            const categories = JSON.parse(localStorage.getItem('categories')) || [];
+
+            // Recent Invoices
+            const recentInvoicesHtml = invoices.slice(-5).reverse().map(invoice => {
+                const date = new Date(invoice.date);
+                const timeAgo = getTimeAgo(date);
+                return `
+                    <div class="recent-item">
+                        <div>
+                            <div class="recent-name">${invoice.customerName}</div>
+                            <div class="recent-time">${timeAgo}</div>
+                        </div>
+                        <div class="recent-amount">${invoice.totalPrice.toFixed(2)} ج.م</div>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('recentInvoices').innerHTML = recentInvoicesHtml || '<div class="empty-message">لا توجد مبيعات</div>';
+
+            // Recent Items
+            const recentItemsHtml = items.slice(-5).reverse().map(item => {
+                const date = new Date(item.dateAdded);
+                const timeAgo = getTimeAgo(date);
+                return `
+                    <div class="recent-item">
+                        <div>
+                            <div class="recent-name">${item.name}</div>
+                            <div class="recent-time">${timeAgo}</div>
+                        </div>
+                        <div class="recent-amount">${item.quantity} وحدة</div>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('recentItems').innerHTML = recentItemsHtml || '<div class="empty-message">لا توجد إضافات</div>';
+        }
+
+        function getTimeAgo(date) {
+            const now = new Date();
+            const seconds = Math.floor((now - date) / 1000);
+            
+            if (seconds < 60) return 'الآن';
+            if (seconds < 3600) return `منذ ${Math.floor(seconds / 60)} دقيقة`;
+            if (seconds < 86400) return `منذ ${Math.floor(seconds / 3600)} ساعة`;
+            if (seconds < 604800) return `منذ ${Math.floor(seconds / 86400)} يوم`;
+            
+            return date.toLocaleDateString('ar-SA');
+        }
+
+        function getCurrentUser() {
+            const userId = localStorage.getItem('currentUserId');
+            const users = JSON.parse(localStorage.getItem('users')) || [];
+            return users.find(u => u.id === userId);
+        }
+    </script>
+</body>
+</html>

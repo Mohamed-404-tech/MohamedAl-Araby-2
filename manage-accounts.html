@@ -1,0 +1,1116 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إدارة الحسابات - نظام إدارة المكتبة</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="modern.css">
+    <style>
+        .accounts-page {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .page-header {
+            margin-bottom: 3rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 2px solid rgba(99, 102, 241, 0.3);
+        }
+
+        .page-header h1 {
+            color: var(--dark-text);
+            margin: 0;
+            font-size: 2.2rem;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .stats-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: var(--gradient-primary);
+            color: white;
+            padding: 2rem;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(124, 58, 237, 0.4);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 25px rgba(124, 58, 237, 0.5);
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.95;
+            margin-bottom: 0.8rem;
+            font-weight: 500;
+            letter-spacing: 0.3px;
+        }
+
+        .stat-value {
+            font-size: 2.4rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        .create-account-section {
+            background: rgba(99, 102, 241, 0.08);
+            padding: 2.5rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            margin-bottom: 2rem;
+            border: 1.5px solid rgba(99, 102, 241, 0.3);
+        }
+
+        .create-account-section h2 {
+            color: var(--dark-text);
+            margin-top: 0;
+            border-bottom: 2px solid rgba(99, 102, 241, 0.5);
+            padding-bottom: 1rem;
+            font-size: 1.4rem;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            color: var(--dark-text);
+            font-weight: 700;
+            margin-bottom: 0.6rem;
+            font-size: 0.95rem;
+            letter-spacing: 0.3px;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            padding: 1.1rem;
+            border: 2px solid rgba(99, 102, 241, 0.3);
+            border-radius: 6px;
+            background-color: rgba(10, 14, 39, 0.6);
+            color: var(--dark-text);
+            font-family: inherit;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 25px rgba(99, 102, 241, 0.1);
+            background-color: rgba(10, 14, 39, 0.8);
+        }
+
+        .permissions-checkboxes {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.2rem;
+            margin-top: 1.5rem;
+            padding: 1.5rem;
+            background: rgba(26, 31, 54, 0.5);
+            border-radius: 6px;
+            grid-column: 1 / -1;
+            border: 1.5px solid rgba(99, 102, 241, 0.2);
+        }
+
+        .permission-checkbox {
+            display: flex;
+            align-items: center;
+            gap: 0.7rem;
+        }
+
+        .permission-checkbox label {
+            margin-bottom: 0 !important;
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        .permission-checkbox input {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+            accent-color: var(--primary-color);
+        }
+
+        .form-buttons {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+            grid-column: 1 / -1;
+        }
+
+        .controls-section {
+            background: rgba(99, 102, 241, 0.08);
+            border-radius: 8px;
+            padding: 1.8rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            align-items: center;
+            border: 1.5px solid rgba(99, 102, 241, 0.3);
+        }
+
+        .filter-section {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            flex: 1;
+            min-width: 300px;
+        }
+
+        .filter-select {
+            padding: 0.9rem 1rem;
+            border: 2px solid rgba(99, 102, 241, 0.3);
+            border-radius: 6px;
+            font-size: 0.95rem;
+            background-color: rgba(10, 14, 39, 0.6);
+            color: var(--dark-text);
+            transition: all 0.3s ease;
+        }
+
+        .filter-select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 20px rgba(99, 102, 241, 0.1);
+        }
+
+        .accounts-table {
+            background: rgba(26, 31, 54, 0.7);
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.25);
+            border: 1.5px solid rgba(99, 102, 241, 0.3);
+        }
+
+        .accounts-table h2 {
+            color: var(--dark-text);
+            margin: 0;
+            padding: 1.8rem;
+            border-bottom: 2px solid rgba(99, 102, 241, 0.5);
+            font-size: 1.3rem;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background: linear-gradient(90deg, rgba(99, 102, 241, 0.2) 0%, rgba(124, 58, 237, 0.15) 100%);
+            border-bottom: 2px solid rgba(99, 102, 241, 0.3);
+        }
+
+        th {
+            text-align: right;
+            padding: 1.2rem;
+            color: var(--dark-text);
+            font-weight: 700;
+            font-size: 0.95rem;
+            letter-spacing: 0.3px;
+        }
+
+        td {
+            padding: 1.2rem;
+            border-bottom: 1px solid rgba(99, 102, 241, 0.2);
+        }
+
+        tbody tr {
+            transition: all 0.3s ease;
+        }
+
+        tbody tr:hover {
+            background-color: rgba(99, 102, 241, 0.15);
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.4rem 0.9rem;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: white;
+            letter-spacing: 0.3px;
+        }
+
+        .badge.active {
+            background-color: var(--success-color);
+        }
+
+        .badge.inactive {
+            background-color: var(--danger-color);
+        }
+
+        .badge.admin {
+            background-color: var(--primary-color);
+        }
+
+        .badge.manager {
+            background-color: var(--accent-color);
+        }
+        
+
+        .badge.cashier {
+            background-color: var(--warning-color);
+        }
+
+        .badge.user {
+            background-color: var(--text-secondary);
+        }
+
+        .permission-tag {
+            display: inline-block;
+            background: rgba(99, 102, 241, 0.2);
+            color: #a78bfa;
+            padding: 0.35rem 0.75rem;
+            border-radius: 4px;
+            margin: 0.3rem;
+            font-size: 0.8rem;
+            font-weight: 600;
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            letter-spacing: 0.2px;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 0.7rem;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.35s ease;
+            min-height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            letter-spacing: 0.3px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-color) 0%, #7c3aed 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.3);
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #5a67d8 0%, #6d28d9 100%);
+            box-shadow: 0 6px 20px rgba(99, 102, 241, 0.4);
+            transform: translateY(-2px);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, var(--success-color) 0%, #059669 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+        }
+
+        .btn-success:hover {
+            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.4);
+            transform: translateY(-2px);
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, var(--warning-color) 0%, #d97706 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(245, 158, 11, 0.3);
+        }
+
+        .btn-warning:hover {
+            box-shadow: 0 6px 20px rgba(245, 158, 11, 0.4);
+            transform: translateY(-2px);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, var(--danger-color) 0%, #dc2626 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(239, 68, 68, 0.3);
+        }
+
+        .btn-danger:hover {
+            box-shadow: 0 6px 20px rgba(239, 68, 68, 0.4);
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #95a5a6 0%, #7f8c8d 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(149, 165, 166, 0.3);
+        }
+
+        .btn-secondary:hover {
+            box-shadow: 0 6px 20px rgba(149, 165, 166, 0.4);
+            transform: translateY(-2px);
+        }
+
+        .btn-small {
+            padding: 0.5rem 1rem;\n           
+            font-size: 0.85rem;\n            min-height: auto;\n        }
+
+        .export-menu {
+            position: relative;
+            display: inline-block;
+        }
+
+        .export-dropdown {
+            position: absolute;
+            background-color: #1a1f36;
+            min-width: 150px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+            padding: 0;
+            z-index: 1;
+            border-radius: 6px;
+            overflow: hidden;
+            display: none;
+            top: 100%;
+            right: 0;
+            border: 1.5px solid rgba(99, 102, 241, 0.3);
+        }
+
+        .export-dropdown.show {
+            display: block;
+        }
+
+        .export-dropdown a {
+            color: #e0e7ff;
+            padding: 0.9rem 1.2rem;
+            text-decoration: none;
+            display: block;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            letter-spacing: 0.2px;
+        }
+
+        .export-dropdown a:hover {
+            background-color: rgba(99, 102, 241, 0.2);
+            color: #c7d2fe;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.4);
+            overflow-y: auto;
+        }
+
+        .modal-content {
+            background-color: #1a1f36;
+            margin: 5% auto;
+            padding: 2.5rem;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 600px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+            border: 1.5px solid rgba(99, 102, 241, 0.3);
+        }
+
+        .close {
+            color: #a0aec0;
+            float: left;
+            font-size: 2rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .close:hover {
+            color: #e0e7ff;
+        }
+
+        .message {
+            padding: 1.2rem;\n            border-radius: 8px;\n            margin-bottom: 2rem;\n            display: none;\n            margin-top: 1rem;\n            font-weight: 600;\n            letter-spacing: 0.3px;\n        }\n\n        .message.success {\n            background: rgba(16, 185, 129, 0.15);\n            color: #6ee7b7;\n            border-left: 4px solid var(--success-color);\n            border: 1.5px solid rgba(16, 185, 129, 0.3);\n        }\n\n        .message.error {\n            background: rgba(239, 68, 68, 0.15);\n            color: #fca5a5;\n            border-left: 4px solid var(--danger-color);\n            border: 1.5px solid rgba(239, 68, 68, 0.3);\n        }
+
+        .empty-state {
+            text-align: center;\n            padding: 3rem 2rem;\n            color: #a0aec0;\n            font-size: 1rem;\n            font-weight: 500;\n            letter-spacing: 0.3px;\n        }
+
+        .footer {
+            background: #2c3e50;
+            color: white;
+            text-align: center;
+            padding: 2rem;
+            margin-top: 3rem;
+        }
+
+        @media (max-width: 768px) {
+            .accounts-page {
+                padding: 1rem;
+            }
+
+            .page-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .header-actions {
+                width: 100%;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-section {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .controls-section {
+                flex-direction: column;
+            }
+
+            .filter-section {
+                flex-direction: column;
+                min-width: 100%;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+                width: 100%;
+            }
+
+            .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-container">
+            <div class="dropdown-menu">
+                <button class="dropdown-btn" onclick="toggleDropdown()">☰ القائمة الرئيسية</button>
+                <div class="dropdown-content" id="dropdownContent">
+                    <div class="dropdown-section">
+                        <div class="dropdown-user-info">
+                            <div class="dropdown-user-name" id="dropdownUserName">جاري التحميل...</div>
+                            <div class="dropdown-user-role" id="dropdownUserRole">المستخدم</div>
+                        </div>
+                    </div>
+
+                    <div class="dropdown-divider"></div>
+
+                    <div class="dropdown-section">
+                        <div class="dropdown-title">📚 الأقسام الرئيسية</div>
+                        <ul class="dropdown-links">
+                            <li><a href="index.html">🏠 الرئيسية</a></li>
+                            <li><a href="manage-accounts.html">👥 إدارة الحسابات</a></li>
+                            <li><a href="cashier.html">💳 الكاشير</a></li>
+                            <li><a href="inventory.html">📦 المخزون</a></li>
+                            <li><a href="categories.html">🏷️ الأصناف</a></li>
+                        </ul>
+                    </div>
+
+                    <div class="dropdown-section">
+                        <div class="dropdown-title">📊 التقارير والإدارة</div>
+                        <ul class="dropdown-links">
+                            <li><a href="reports.html">📊 التقارير</a></li>
+                            <li><a href="holidays.html">🏖️ الإجازات</a></li>
+                        </ul>
+                    </div>
+
+                    <div class="dropdown-divider"></div>
+
+                    <div class="dropdown-section">
+                        <a href="#" onclick="logout(event)" class="dropdown-logout">تسجيل الخروج</a>
+                    </div>
+                </div>
+            </div>
+            <div class="navbar-brand">📚 متجر التعليم</div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="accounts-page">
+            <div class="page-header">
+                <h1>👥 إدارة الحسابات</h1>
+                <div class="header-actions">
+                    <button onclick="openCreateForm()" class="btn btn-primary">➕ إضافة مستخدم</button>
+                    <div class="export-menu">
+                        <button onclick="toggleExportMenu()" class="btn btn-secondary">📥 تصدير</button>
+                        <div id="exportDropdown" class="export-dropdown">
+                            <a onclick="exportCSV()">📄 CSV</a>
+                            <a onclick="exportJSON()">⚙️ JSON</a>
+                            <a onclick="importUsers()">📤 استيراد</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="successMessage" class="message success"></div>
+            <div id="errorMessage" class="message error"></div>
+
+            <!-- Statistics -->
+            <div class="stats-section">
+                <div class="stat-card">
+                    <div class="stat-label">إجمالي المستخدمين</div>
+                    <div class="stat-value" id="totalUsersStat">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">المسؤولون</div>
+                    <div class="stat-value" id="adminsStat">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">المديرون</div>
+                    <div class="stat-value" id="managersStat">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">الصرافون</div>
+                    <div class="stat-value" id="cashiersStat">0</div>
+                </div>
+            </div>
+
+            <!-- Create Account Section -->
+            <div class="create-account-section" id="createAccountSection" style="display: none;">
+                <h2>✨ إضافة مستخدم جديد</h2>
+
+                <div class="form-grid">
+                    <input type="hidden" id="editUserId">
+                    
+                    <div class="form-group">
+                        <label>الكود</label>
+                        <input type="text" id="newCode" placeholder="كود فريد" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>اسم المستخدم</label>
+                        <input type="text" id="newUsername" placeholder="اسم المستخدم" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>الاسم الكامل</label>
+                        <input type="text" id="newFullName" placeholder="الاسم الكامل" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>البريد الإلكتروني</label>
+                        <input type="email" id="newEmail" placeholder="البريد الإلكتروني">
+                    </div>
+
+                    <div class="form-group">
+                        <label>كلمة المرور</label>
+                        <input type="password" id="newPassword" placeholder="كلمة المرور" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>النوع</label>
+                        <select id="userRole" required>
+                            <option value="">اختر النوع</option>
+                            <option value="admin">🔴 مسؤول</option>
+                            <option value="manager">🟠 مدير</option>
+                            <option value="cashier">🟡 صراف</option>
+                            <option value="user">⚪ مستخدم عام</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>الحالة</label>
+                        <select id="userStatus">
+                            <option value="active">✅ نشط</option>
+                            <option value="inactive">❌ معطل</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>مفتاح المطور</label>
+                        <input type="password" id="developerKey" placeholder="مفتاح المطور">
+                    </div>
+
+                    <div class="form-group">
+                        <label>🔐 الصلاحيات</label>
+                        <div class="permissions-checkboxes">
+                            <div class="permission-checkbox">
+                                <input type="checkbox" id="perm-view-all" value="view_all">
+                                <label for="perm-view-all">عرض الكل</label>
+                            </div>
+                            <div class="permission-checkbox">
+                                <input type="checkbox" id="perm-manage-users" value="manage_users">
+                                <label for="perm-manage-users">إدارة المستخدمين</label>
+                            </div>
+                            <div class="permission-checkbox">
+                                <input type="checkbox" id="perm-manage-inventory" value="manage_inventory">
+                                <label for="perm-manage-inventory">إدارة المخزون</label>
+                            </div>
+                            <div class="permission-checkbox">
+                                <input type="checkbox" id="perm-make-sales" value="make_sales">
+                                <label for="perm-make-sales">إجراء المبيعات</label>
+                            </div>
+                            <div class="permission-checkbox">
+                                <input type="checkbox" id="perm-view-reports" value="view_reports">
+                                <label for="perm-view-reports">عرض التقارير</label>
+                            </div>
+                            <div class="permission-checkbox">
+                                <input type="checkbox" id="perm-manage-categories" value="manage_categories">
+                                <label for="perm-manage-categories">إدارة الأصناف</label>
+                            </div>
+                            <div class="permission-checkbox">
+                                <input type="checkbox" id="perm-delete-invoices" value="delete_invoices">
+                                <label for="perm-delete-invoices">🗑️ حذف الفواتير (مطورين فقط)</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-buttons">
+                        <button class="btn btn-primary" onclick="saveUser()">💾 حفظ</button>
+                        <button class="btn btn-secondary" onclick="closeCreateForm()">إلغاء</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Controls Section -->
+            <div class="controls-section">
+                <div class="filter-section">
+                    <input type="text" id="searchInput" class="filter-select" placeholder="🔍 بحث عن مستخدم..." onkeyup="applyFilters()">
+                    
+                    <select id="roleFilter" class="filter-select" onchange="applyFilters()">
+                        <option value="">جميع الأنواع</option>
+                        <option value="admin">مسؤول</option>
+                        <option value="manager">مدير</option>
+                        <option value="cashier">صراف</option>
+                        <option value="user">مستخدم عام</option>
+                    </select>
+
+                    <select id="statusFilter" class="filter-select" onchange="applyFilters()">
+                        <option value="">جميع الحالات</option>
+                        <option value="active">نشط</option>
+                        <option value="inactive">معطل</option>
+                    </select>
+
+                    <button onclick="resetFilters()" class="btn btn-secondary btn-small">🔄 إعادة تعيين</button>
+                </div>
+            </div>
+
+            <!-- Accounts Table -->
+            <div class="accounts-table">
+                <h2>📋 قائمة المستخدمين</h2>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>الكود</th>
+                                <th>اسم المستخدم</th>
+                                <th>الاسم الكامل</th>
+                                <th>البريد</th>
+                                <th>النوع</th>
+                                <th>الحالة</th>
+                                <th>الصلاحيات</th>
+                                <th>الإجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody id="accountsTableBody">
+                            <tr>
+                                <td colspan="8" class="empty-state">
+                                    <p>⏳ جاري تحميل المستخدمين...</p>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <p>&copy; 2026 نظام إدارة المكتبة - جميع الحقوق محفوظة</p>
+    </footer>
+
+    <script src="app.js"></script>
+    <script src="storage.js"></script>
+    <script src="lang.js"></script>
+    <script src="auth.js"></script>
+    <script>
+        let allUsers = [];
+        let filteredUsers = [];
+
+        document.addEventListener('DOMContentLoaded', () => {
+            checkPageAccess(['manage_users']);
+            addUserBar();
+            loadAllUsers();
+            updateStatistics();
+        });
+
+        function loadAllUsers() {
+            allUsers = JSON.parse(localStorage.getItem('users')) || [];
+            filteredUsers = [...allUsers];
+            loadUsersTable();
+        }
+
+        function updateStatistics() {
+            const users = JSON.parse(localStorage.getItem('users')) || [];
+            
+            const admins = users.filter(u => u.role === 'admin').length;
+            const managers = users.filter(u => u.role === 'manager').length;
+            const cashiers = users.filter(u => u.role === 'cashier').length;
+
+            document.getElementById('totalUsersStat').textContent = users.length;
+            document.getElementById('adminsStat').textContent = admins;
+            document.getElementById('managersStat').textContent = managers;
+            document.getElementById('cashiersStat').textContent = cashiers;
+        }
+
+        function loadUsersTable() {
+            const tbody = document.getElementById('accountsTableBody');
+            tbody.innerHTML = '';
+
+            if (filteredUsers.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="8" class="empty-state"><p>لا توجد مستخدمين</p></td></tr>';
+                return;
+            }
+
+            filteredUsers.sort((a, b) => new Date(b.dateCreated) - new Date(a.dateCreated)).forEach(user => {
+                const row = document.createElement('tr');
+                const dateCreated = new Date(user.dateCreated).toLocaleDateString('ar-SA');
+                const status = user.status || 'active';
+
+                row.innerHTML = `
+                    <td><strong>${user.code || '-'}</strong></td>
+                    <td>${user.username}</td>
+                    <td>${user.fullName}</td>
+                    <td>${user.email || '-'}</td>
+                    <td><span class="badge ${user.role}">${getRoleLabel(user.role)}</span></td>
+                    <td><span class="badge ${status}">${status === 'active' ? '✅ نشط' : '❌ معطل'}</span></td>
+                    <td>
+                        ${user.permissions && user.permissions.length > 0 
+                            ? user.permissions.map(p => `<span class="permission-tag">${p}</span>`).join('')
+                            : '<span style="color: #95a5a6;">-</span>'}
+                    </td>
+                    <td class="action-buttons">
+                        <button onclick="editUser('${user.id}')" class="btn btn-warning btn-small">✏️</button>
+                        <button onclick="toggleUserStatus('${user.id}')" class="btn ${status === 'active' ? 'btn-danger' : 'btn-success'} btn-small">
+                            ${status === 'active' ? '🔒' : '🔓'}
+                        </button>
+                        ${user.code !== '404' ? `<button onclick="deleteUser('${user.id}')" class="btn btn-danger btn-small">🗑️</button>` : ''}
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function getRoleLabel(role) {
+            const roles = {
+                'admin': '🔴 مسؤول',
+                'manager': '🟠 مدير',
+                'cashier': '🟡 صراف',
+                'user': '⚪ عام'
+            };
+            return roles[role] || role;
+        }
+
+        function openCreateForm() {
+            document.getElementById('editUserId').value = '';
+            document.getElementById('createAccountSection').style.display = 'block';
+            resetForm();
+            document.querySelector('.create-account-section h2').textContent = '✨ إضافة مستخدم جديد';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function closeCreateForm() {
+            document.getElementById('createAccountSection').style.display = 'none';
+        }
+
+        function editUser(userId) {
+            const user = allUsers.find(u => u.id === userId);
+            if (!user) return;
+
+            document.getElementById('editUserId').value = userId;
+            document.getElementById('newCode').value = user.code || '';
+            document.getElementById('newUsername').value = user.username;
+            document.getElementById('newFullName').value = user.fullName;
+            document.getElementById('newEmail').value = user.email || '';
+            document.getElementById('newPassword').value = user.password;
+            document.getElementById('userRole').value = user.role || 'user';
+            document.getElementById('userStatus').value = user.status || 'active';
+
+            if (user.permissions) {
+                user.permissions.forEach(perm => {
+                    const checkbox = document.querySelector(`input[value="${perm}"]`);
+                    if (checkbox) checkbox.checked = true;
+                });
+            }
+
+            document.getElementById('createAccountSection').style.display = 'block';
+            document.querySelector('.create-account-section h2').textContent = '✏️ تعديل المستخدم';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function saveUser() {
+            const editUserId = document.getElementById('editUserId').value;
+            const code = document.getElementById('newCode').value.trim();
+            const username = document.getElementById('newUsername').value.trim();
+            const fullName = document.getElementById('newFullName').value.trim();
+            const email = document.getElementById('newEmail').value.trim();
+            const password = document.getElementById('newPassword').value;
+            const role = document.getElementById('userRole').value;
+            const status = document.getElementById('userStatus').value;
+
+            if (!code || !username || !fullName || !password || !role) {
+                showError('❌ الرجاء ملء جميع الحقول المطلوبة');
+                return;
+            }
+
+            if (password.length < 4) {
+                showError('❌ كلمة المرور يجب أن تكون 4 أحرف على الأقل');
+                return;
+            }
+
+            const permissions = [];
+            document.querySelectorAll('.permission-checkbox input:checked').forEach(checkbox => {
+                permissions.push(checkbox.value);
+            });
+
+            let users = JSON.parse(localStorage.getItem('users')) || [];
+
+            if (editUserId) {
+                const user = users.find(u => u.id === editUserId);
+                if (user) {
+                    user.code = code;
+                    user.username = username;
+                    user.fullName = fullName;
+                    user.email = email;
+                    user.password = password;
+                    user.role = role;
+                    user.status = status;
+                    user.permissions = permissions;
+                }
+                showSuccess('✅ تم تحديث المستخدم بنجاح');
+            } else {
+                if (users.some(u => u.code === code)) {
+                    showError('❌ هذا الكود موجود بالفعل');
+                    return;
+                }
+
+                users.push({
+                    id: Date.now().toString(),
+                    code,
+                    username,
+                    fullName,
+                    email,
+                    password,
+                    role,
+                    status: status || 'active',
+                    permissions,
+                    dateCreated: new Date().toISOString()
+                });
+                showSuccess('✅ تم إنشاء المستخدم بنجاح');
+            }
+
+            localStorage.setItem('users', JSON.stringify(users));
+            closeCreateForm();
+            loadAllUsers();
+            updateStatistics();
+        }
+
+        function deleteUser(userId) {
+            if (!confirm('⚠️ هل أنت متأكد من حذف هذا المستخدم؟')) {
+                return;
+            }
+
+            let users = JSON.parse(localStorage.getItem('users')) || [];
+            const user = users.find(u => u.id === userId);
+            
+            if (!user) {
+                showError('❌ المستخدم غير موجود');
+                return;
+            }
+
+            users = users.filter(u => u.id !== userId);
+            localStorage.setItem('users', JSON.stringify(users));
+            showSuccess(`✅ تم حذف المستخدم: ${user.fullName}`);
+            loadAllUsers();
+            updateStatistics();
+        }
+
+        function toggleUserStatus(userId) {
+            let users = JSON.parse(localStorage.getItem('users')) || [];
+            const user = users.find(u => u.id === userId);
+            
+            if (!user) return;
+
+            const newStatus = user.status === 'active' ? 'inactive' : 'active';
+            user.status = newStatus;
+            localStorage.setItem('users', JSON.stringify(users));
+            
+            const statusText = newStatus === 'active' ? 'تم تفعيل' : 'تم تعطيل';
+            showSuccess(`✅ ${statusText} المستخدم: ${user.fullName}`);
+            loadAllUsers();
+        }
+
+        function applyFilters() {
+            const search = document.getElementById('searchInput').value.toLowerCase();
+            const roleFilter = document.getElementById('roleFilter').value;
+            const statusFilter = document.getElementById('statusFilter').value;
+
+            filteredUsers = allUsers.filter(user => {
+                const matchSearch = !search || 
+                    user.username.toLowerCase().includes(search) ||
+                    user.fullName.toLowerCase().includes(search) ||
+                    user.code.includes(search);
+                
+                const matchRole = !roleFilter || user.role === roleFilter;
+                const matchStatus = !statusFilter || (user.status || 'active') === statusFilter;
+
+                return matchSearch && matchRole && matchStatus;
+            });
+
+            loadUsersTable();
+        }
+
+        function resetFilters() {
+            document.getElementById('searchInput').value = '';
+            document.getElementById('roleFilter').value = '';
+            document.getElementById('statusFilter').value = '';
+            filteredUsers = [...allUsers];
+            loadUsersTable();
+        }
+
+        function resetForm() {
+            document.getElementById('newCode').value = '';
+            document.getElementById('newUsername').value = '';
+            document.getElementById('newFullName').value = '';
+            document.getElementById('newEmail').value = '';
+            document.getElementById('newPassword').value = '';
+            document.getElementById('userRole').value = '';
+            document.getElementById('userStatus').value = 'active';
+            document.getElementById('developerKey').value = '';
+            document.querySelectorAll('.permission-checkbox input').forEach(cb => cb.checked = false);
+        }
+
+        function showSuccess(message) {
+            const msg = document.getElementById('successMessage');
+            msg.textContent = message;
+            msg.style.display = 'block';
+            document.getElementById('errorMessage').style.display = 'none';
+            setTimeout(() => {
+                msg.style.display = 'none';
+            }, 4000);
+        }
+
+        function showError(message) {
+            const msg = document.getElementById('errorMessage');
+            msg.textContent = message;
+            msg.style.display = 'block';
+            document.getElementById('successMessage').style.display = 'none';
+        }
+
+        function toggleExportMenu() {
+            const dropdown = document.getElementById('exportDropdown');
+            dropdown.classList.toggle('show');
+        }
+
+        function exportCSV() {
+            let csv = 'الكود,اسم المستخدم,الاسم الكامل,البريد,النوع,الحالة\n';
+            
+            allUsers.forEach(user => {
+                csv += `${user.code || ''},${user.username},"${user.fullName}",${user.email || ''},"${getRoleLabel(user.role)}","${user.status || 'active'}"\n`;
+            });
+
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = 'users.csv';
+            link.click();
+        }
+
+        function exportJSON() {
+            const data = {
+                timestamp: new Date().toISOString(),
+                totalUsers: allUsers.length,
+                users: allUsers
+            };
+
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = 'users.json';
+            link.click();
+        }
+
+        function importUsers() {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = '.json';
+            
+            input.onchange = (e) => {
+                const file = e.target.files[0];
+                const reader = new FileReader();
+                
+                reader.onload = (event) => {
+                    try {
+                        const data = JSON.parse(event.target.result);
+                        if (data.users && Array.isArray(data.users)) {
+                            localStorage.setItem('users', JSON.stringify(data.users));
+                            showSuccess('✅ تم استيراد المستخدمين بنجاح');
+                            loadAllUsers();
+                            updateStatistics();
+                        }
+                    } catch (error) {
+                        showError('❌ خطأ في ملف الاستيراد');
+                    }
+                };
+                
+                reader.readAsText(file);
+            };
+            
+            input.click();
+        }
+
+        window.onclick = function(event) {
+            if (!event.target.closest('.export-menu')) {
+                const dropdown = document.getElementById('exportDropdown');
+                if (dropdown.classList.contains('show')) {
+                    dropdown.classList.remove('show');
+                }
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة المتابعة - نظام إدارة المكتبة</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="modern.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-container">
+            <div class="dropdown-menu">
+                <button class="dropdown-btn" onclick="toggleDropdown()">☰ القائمة الرئيسية</button>
+                <div class="dropdown-content" id="dropdownContent">
+                    <div class="dropdown-section">
+                        <div class="dropdown-user-info">
+                            <div class="dropdown-user-name" id="dropdownUserName">جاري التحميل...</div>
+                            <div class="dropdown-user-role" id="dropdownUserRole">المستخدم</div>
+                        </div>
+                    </div>
+
+                    <div class="dropdown-divider"></div>
+
+                    <div class="dropdown-section">
+                        <div class="dropdown-title">📚 الأقسام الرئيسية</div>
+                        <ul class="dropdown-links">
+                            <li><a href="index.html">🏠 الرئيسية</a></li>
+                            <li><a href="cashier.html">💳 الكاشير</a></li>
+                            <li><a href="inventory.html">📦 المخزون</a></li>
+                            <li><a href="categories.html">🏷️ الأصناف</a></li>
+                            <li><a href="reports.html">📊 التقارير</a></li>
+                            <li><a href="holidays.html">🏖️ الإجازات</a></li>
+                        </ul>
+                    </div>
+
+                    <div class="dropdown-section">
+                        <div class="dropdown-title">⚙️ الإدارة والتحكم</div>
+                        <ul class="dropdown-links">
+                            <li><a href="admin-dashboard.html">⚙️ لوحة المتابعة</a></li>
+                            <li><a href="users-management.html">👥 إدارة المستخدمين</a></li>
+                            <li><a href="permissions.html">🔐 الصلاحيات</a></li>
+                            <li><a href="performance.html">📈 أداء الموظفين</a></li>
+                        </ul>
+                    </div>
+
+                    <div class="dropdown-divider"></div>
+
+                    <div class="dropdown-section">
+                        <a href="#" onclick="logout(event)" class="dropdown-logout">تسجيل الخروج</a>
+                    </div>
+                </div>
+            </div>
+            <div class="navbar-brand">⚙️ لوحة المتابعة والأنشطة</div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="dashboard-page">
+            <div class="page-header">
+                <h1>🔍 لوحة المتابعة ومراقبة الأنشطة</h1>
+            </div>
+
+            <!-- Stats Cards - في الأعلى مباشرة لعرض الإحصائيات المهمة -->
+            <div class="stats-grid" style="margin-bottom: 2rem;">
+                <div class="stat-card">
+                    <h3>🔓 عمليات الدخول اليوم</h3>
+                    <p class="stat-value" id="loginCount">0</p>
+                </div>
+                <div class="stat-card">
+                    <h3>💰 عمليات البيع</h3>
+                    <p class="stat-value" id="saleCount">0</p>
+                </div>
+                <div class="stat-card">
+                    <h3>👥 المستخدمون النشطون</h3>
+                    <p class="stat-value" id="activeUsers">0</p>
+                </div>
+                <div class="stat-card">
+                    <h3>📝 الأنشطة الكلية</h3>
+                    <p class="stat-value" id="totalActivities">0</p>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div style="display: flex; gap: 1rem; margin-bottom: 2rem; flex-wrap: wrap;">
+                <button onclick="exportActivities()" class="btn btn-secondary">📥 تصدير الأنشطة</button>
+                <button onclick="clearActivities()" class="btn btn-danger">🗑️ حذف الأنشطة</button>
+            </div>
+
+            <!-- Filters Section -->
+            <div style="background: rgba(26, 31, 54, 0.6); border: 1px solid rgba(99, 102, 241, 0.2); border-radius: 12px; padding: 1.5rem; margin-bottom: 2rem;">
+                <h3 style="margin-top: 0; color: var(--dark-text); margin-bottom: 1rem;">🔎 البحث والتصفية</h3>
+                <div class="filters-section">
+                    <input type="date" id="filterDate" class="filter-select" placeholder="تصفية حسب التاريخ">
+                    <select id="filterAction" class="filter-select">
+                        <option value="">جميع الإجراءات</option>
+                        <option value="login">تسجيل الدخول</option>
+                        <option value="logout">تسجيل الخروج</option>
+                        <option value="add_product">إضافة منتج</option>
+                        <option value="edit_product">تعديل منتج</option>
+                        <option value="delete_product">حذف منتج</option>
+                        <option value="make_sale">عملية بيع</option>
+                        <option value="create_purchase_invoice">فاتورة شراء</option>
+                        <option value="edit_category">تعديل صنف</option>
+                    </select>
+                    <select id="filterUser" class="filter-select">
+                        <option value="">جميع المستخدمين</option>
+                    </select>
+                    <button onclick="filterActivities()" class="btn btn-primary">🔍 تصفية</button>
+                    <button onclick="resetFilters()" class="btn btn-secondary">↺ إعادة تعيين</button>
+                </div>
+            </div>
+
+            <!-- Activities Table -->
+            <div style="background: rgba(26, 31, 54, 0.6); border: 1px solid rgba(99, 102, 241, 0.2); border-radius: 12px; padding: 1.5rem; overflow-x: auto;">
+                <h3 style="margin-top: 0; color: var(--dark-text); margin-bottom: 1rem;">📋 سجل الأنشطة</h3>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>الوقت</th>
+                            <th>المستخدم</th>
+                            <th>الدور</th>
+                            <th>الإجراء</th>
+                            <th>الوصف</th>
+                            <th>التفاصيل</th>
+                        </tr>
+                    </thead>
+                    <tbody id="activitiesBody">
+                        <tr><td colspan="6" style="text-align: center;">جاري التحميل...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <p>&copy; 2026 نظام إدارة المكتبة - جميع الحقوق محفوظة</p>
+    </footer>
+
+    <script src="app.js"></script>
+    <script src="storage.js"></script>
+    <script src="lang.js"></script>
+    <script src="auth.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            checkPageAccess(['manage_permissions', 'view_activities']);
+            addUserBar();
+            loadActivities();
+            loadUserFilter();
+            updateStats();
+        });
+
+        function loadActivities() {
+            const activities = JSON.parse(localStorage.getItem('activities')) || [];
+            const tbody = document.getElementById('activitiesBody');
+            tbody.innerHTML = '';
+
+            if (activities.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; padding: 2rem; color: var(--text-secondary);">📭 لا توجد أنشطة مسجلة حتى الآن</td></tr>';
+                updateStats();
+                return;
+            }
+
+            // ترتيب الأنشطة بترتيب عكسي (الأحدث أولاً)
+            const sorted = [...activities].reverse();
+
+            sorted.forEach(activity => {
+                const date = new Date(activity.timestamp);
+                const actionLabel = getActionLabel(activity.action);
+                const roleLabel = getRoleLabel(activity.userRole);
+
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td><strong>${date.toLocaleString('ar-SA')}</strong></td>
+                    <td><strong>${activity.username}</strong></td>
+                    <td>${roleLabel}</td>
+                    <td>${actionLabel}</td>
+                    <td>${activity.description}</td>
+                    <td>
+                        <button onclick="viewActivityDetails('${activity.id}')" class="btn btn-small btn-primary">👁️ عرض</button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+
+            updateStats();
+        }
+
+        function loadUserFilter() {
+            const users = JSON.parse(localStorage.getItem('users')) || [];
+            const select = document.getElementById('filterUser');
+            
+            select.innerHTML = '<option value="">جميع المستخدمين</option>';
+            users.forEach(user => {
+                const option = document.createElement('option');
+                option.value = user.username;
+                option.textContent = user.fullName;
+                select.appendChild(option);
+            });
+        }
+
+        function filterActivities() {
+            const activities = JSON.parse(localStorage.getItem('activities')) || [];
+            const filterDate = document.getElementById('filterDate').value;
+            const filterAction = document.getElementById('filterAction').value;
+            const filterUser = document.getElementById('filterUser').value;
+
+            let filtered = activities;
+
+            if (filterDate) {
+                const selectedDate = new Date(filterDate).toDateString();
+                filtered = filtered.filter(a => new Date(a.timestamp).toDateString() === selectedDate);
+            }
+
+            if (filterAction) {
+                filtered = filtered.filter(a => a.action === filterAction);
+            }
+
+            if (filterUser) {
+                filtered = filtered.filter(a => a.username === filterUser);
+            }
+
+            const tbody = document.getElementById('activitiesBody');
+            tbody.innerHTML = '';
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; padding: 2rem;">لا توجد نتائج تطابق معايير البحث</td></tr>';
+                return;
+            }
+
+            const sorted = [...filtered].reverse();
+            sorted.forEach(activity => {
+                const date = new Date(activity.timestamp);
+                const actionLabel = getActionLabel(activity.action);
+                const roleLabel = getRoleLabel(activity.userRole);
+
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${date.toLocaleString('ar-SA')}</td>
+                    <td><strong>${activity.username}</strong></td>
+                    <td>${roleLabel}</td>
+                    <td>${actionLabel}</td>
+                    <td>${activity.description}</td>
+                    <td>
+                        <button onclick="viewActivityDetails('${activity.id}')" class="btn btn-small btn-primary">👁️ عرض</button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function resetFilters() {
+            document.getElementById('filterDate').value = '';
+            document.getElementById('filterAction').value = '';
+            document.getElementById('filterUser').value = '';
+            loadActivities();
+        }
+
+        function updateStats() {
+            const activities = JSON.parse(localStorage.getItem('activities')) || [];
+            const today = new Date().toDateString();
+
+            // عمليات الدخول اليوم
+            const loginCount = activities.filter(a => 
+                a.action === 'login' && new Date(a.timestamp).toDateString() === today
+            ).length;
+
+            // إجمالي عمليات البيع
+            const saleCount = activities.filter(a => a.action === 'make_sale').length;
+
+            // المستخدمون النشطون
+            const uniqueUsers = new Set(activities.map(a => a.userId || a.username)).size;
+
+            // إجمالي الأنشطة
+            const totalCount = activities.length;
+
+            document.getElementById('loginCount').textContent = loginCount;
+            document.getElementById('saleCount').textContent = saleCount;
+            document.getElementById('activeUsers').textContent = uniqueUsers;
+            document.getElementById('totalActivities').textContent = totalCount;
+        }
+
+        function viewActivityDetails(activityId) {
+            const activities = JSON.parse(localStorage.getItem('activities')) || [];
+            const activity = activities.find(a => a.id === activityId);
+
+            if (activity) {
+                const date = new Date(activity.timestamp).toLocaleString('ar-SA');
+                const details = activity.details ? JSON.stringify(activity.details, null, 2) : 'لا توجد تفاصيل إضافية';
+                alert(`📋 تفاصيل النشاط\n${'='.repeat(50)}\n\n👤 المستخدم: ${activity.username}\n🎯 الإجراء: ${getActionLabel(activity.action)}\n⏰ الوقت: ${date}\n\n📝 الوصف: ${activity.description}\n\n🔍 التفاصيل:\n${details}`);
+            }
+        }
+
+        function exportActivities() {
+            const activities = JSON.parse(localStorage.getItem('activities')) || [];
+            
+            if (activities.length === 0) {
+                alert('⚠️ لا توجد أنشطة لتصديرها');
+                return;
+            }
+            
+            const csv = convertToCSV(activities);
+            downloadCSV(csv, `activities_${new Date().toISOString().slice(0, 10)}.csv`);
+            alert('✓ تم تصدير الأنشطة بنجاح');
+        }
+
+        function convertToCSV(data) {
+            const headers = ['التاريخ/الوقت', 'المستخدم', 'الدور', 'الإجراء', 'الوصف'];
+            let csv = '\uFEFF' + headers.join(',') + '\n'; // BOM for Excel UTF-8 support
+
+            data.forEach(item => {
+                const date = new Date(item.timestamp).toLocaleString('ar-SA');
+                const row = [
+                    `"${date}"`,
+                    `"${item.username}"`,
+                    `"${getRoleLabel(item.userRole)}"`,
+                    `"${getActionLabel(item.action)}"`,
+                    `"${item.description}"`
+                ];
+                csv += row.join(',') + '\n';
+            });
+
+            return csv;
+        }
+
+        function downloadCSV(csv, filename) {
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            link.setAttribute('href', url);
+            link.setAttribute('download', filename);
+            link.style.visibility = 'hidden';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        function clearActivities() {
+            if (confirm('⚠️ هل أنت متأكد من حذف جميع الأنشطة؟\nهذا الإجراء لا يمكن التراجع عنه!')) {
+                localStorage.setItem('activities', JSON.stringify([]));
+                loadActivities();
+                alert('✓ تم حذف جميع الأنشطة بنجاح');
+            }
+        }
+
+        // إضافة أنماط الإحصائيات والفلترة
+        const style = document.createElement('style');
+        style.textContent = `
+            .stats-grid {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+                gap: 1.5rem;
+            }
+
+            .stat-card {
+                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                color: white;
+                padding: 1.5rem;
+                border-radius: 10px;
+                text-align: center;
+                box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+                transition: all 0.3s ease;
+                border: 1px solid rgba(255, 255, 255, 0.2);
+            }
+
+            .stat-card:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            }
+
+            .stat-card h3 {
+                margin: 0 0 1rem 0;
+                font-size: 1rem;
+                opacity: 0.95;
+            }
+
+            .stat-value {
+                font-size: 2.5rem;
+                font-weight: bold;
+                margin: 0;
+            }
+
+            .filters-section {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+                gap: 1rem;
+                align-items: flex-end;
+            }
+
+            .filter-select {
+                padding: 0.8rem 1rem;
+                border: 1px solid rgba(99, 102, 241, 0.3);
+                border-radius: 8px;
+                background: rgba(255, 255, 255, 0.05);
+                color: var(--dark-text);
+                font-size: 0.95rem;
+                transition: all 0.3s ease;
+            }
+
+            .filter-select:focus {
+                outline: none;
+                border-color: var(--primary-color);
+                background: rgba(99, 102, 241, 0.1);
+                box-shadow: 0 0 8px rgba(99, 102, 241, 0.3);
+            }
+
+            .btn {
+                padding: 0.8rem 1.5rem;
+                border: none;
+                border-radius: 8px;
+                cursor: pointer;
+                font-weight: 600;
+                transition: all 0.3s ease;
+                display: inline-block;
+                text-decoration: none;
+            }
+
+            .btn-primary {
+                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                color: white;
+                box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+            }
+
+            .btn-primary:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+            }
+
+            .btn-secondary {
+                background: rgba(99, 102, 241, 0.2);
+                color: var(--primary-color);
+                border: 1px solid var(--primary-color);
+            }
+
+            .btn-secondary:hover {
+                background: rgba(99, 102, 241, 0.3);
+            }
+
+            .btn-danger {
+                background: linear-gradient(135deg, #ff6b6b 0%, #ff5252 100%);
+                color: white;
+                box-shadow: 0 5px 15px rgba(255, 107, 107, 0.3);
+            }
+
+            .btn-danger:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 8px 20px rgba(255, 107, 107, 0.4);
+            }
+
+            .btn-small {
+                padding: 0.5rem 1rem;
+                font-size: 0.85rem;
+            }
+
+            .data-table {
+                width: 100%;
+                border-collapse: collapse;
+                background: transparent;
+            }
+
+            .data-table thead {
+                background: rgba(99, 102, 241, 0.1);
+                border-bottom: 2px solid rgba(99, 102, 241, 0.3);
+            }
+
+            .data-table th {
+                padding: 1rem;
+                text-align: right;
+                color: var(--dark-text);
+                font-weight: 700;
+            }
+
+            .data-table td {
+                padding: 1rem;
+                border-bottom: 1px solid rgba(99, 102, 241, 0.1);
+                color: var(--dark-text);
+            }
+
+            .data-table tbody tr:hover {
+                background: rgba(99, 102, 241, 0.05);
+            }
+
+            .page-header {
+                margin-bottom: 2rem;
+            }
+
+            .page-header h1 {
+                font-size: 2rem;
+                color: var(--dark-text);
+                margin: 0 0 1rem 0;
+                border-bottom: 3px solid var(--primary-color);
+                padding-bottom: 0.8rem;
+            }
+
+            .dashboard-page {
+                padding: 2rem;
+                max-width: 1600px;
+                margin: 0 auto;
+            }
+
+            @media (max-width: 768px) {
+                .filters-section {
+                    grid-template-columns: 1fr;
+                }
+
+                .stats-grid {
+                    grid-template-columns: repeat(2, 1fr);
+                }
+
+                .data-table {
+                    font-size: 0.85rem;
+                }
+
+                .data-table th, .data-table td {
+                    padding: 0.7rem;
+                }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>

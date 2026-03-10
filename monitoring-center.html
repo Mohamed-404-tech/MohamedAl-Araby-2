@@ -1,0 +1,1065 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مركز المراقبة - متجر التعليم</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="modern.css">
+    <style>
+        .monitoring-page {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .page-header {
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .page-header h1 {
+            color: var(--dark-text);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .monitoring-controls {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .filter-group {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+        }
+
+        .filter-group select,
+        .filter-group input {
+            padding: 0.6rem 1rem;
+            border: 2px solid rgba(99, 102, 241, 0.2);
+            border-radius: 6px;
+            font-family: inherit;
+            font-size: 0.9rem;
+            background-color: rgba(10, 14, 39, 0.5);
+            color: var(--dark-text);
+        }
+
+        .filter-group select:focus,
+        .filter-group input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        .activities-container {
+            background: var(--light-bg);
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .activity-timeline {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .activity-item {
+            padding: 1.5rem 2rem;
+            border-bottom: 1px solid #ecf0f1;
+            display: flex;
+            gap: 1.5rem;
+            align-items: flex-start;
+            transition: all 0.3s;
+        }
+
+        .activity-item:hover {
+            background-color: rgba(99, 102, 241, 0.1);
+        }
+
+        .activity-item:last-child {
+            border-bottom: none;
+        }
+
+        .activity-badge {
+            min-width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        .badge-create {
+            background-color: rgba(16, 185, 129, 0.2);
+            color: #6ee7b7;
+        }
+
+        .badge-update {
+            background-color: rgba(59, 130, 246, 0.2);
+            color: #93c5fd;
+        }
+
+        .badge-delete {
+            background-color: rgba(239, 68, 68, 0.2);
+            color: #fca5a5;
+        }
+
+        .badge-login {
+            background-color: rgba(6, 182, 212, 0.2);
+            color: var(--accent-light);
+        }
+
+        .badge-logout {
+            background-color: rgba(245, 158, 11, 0.2);
+            color: #fbbf24;
+        }
+
+        .badge-default {
+            background-color: rgba(99, 102, 241, 0.15);
+            color: var(--primary-light);
+        }
+
+        .activity-content {
+            flex: 1;
+        }
+
+        .activity-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 0.5rem;
+            gap: 1rem;
+        }
+
+        .activity-action {
+            font-weight: 600;
+            color: var(--dark-text);
+            font-size: 1rem;
+        }
+
+        .activity-time {
+            color: #95a5a6;
+            font-size: 0.85rem;
+            white-space: nowrap;
+        }
+
+        .activity-description {
+            color: #555;
+            margin-bottom: 0.5rem;
+            font-size: 0.95rem;
+        }
+
+        .activity-user {
+            display: flex;
+            gap: 0.5rem;
+            font-size: 0.85rem;
+            color: #667eea;
+            font-weight: 500;
+        }
+
+        .activity-details {
+            display: none;
+            background-color: #f8f9fa;
+            padding: 1rem;
+            margin-top: 1rem;
+            border-radius: 6px;
+            border-right: 4px solid #667eea;
+            font-size: 0.85rem;
+            font-family: 'Courier New', monospace;
+            word-break: break-all;
+            max-height: 200px;
+            overflow-y: auto;
+            color: #333;
+        }
+
+        .activity-details.show {
+            display: block;
+        }
+
+        .activity-item.expandable .activity-content {
+            cursor: pointer;
+        }
+
+        .expandable-icon {
+            display: inline-block;
+            margin-right: 0.5rem;
+            transition: transform 0.3s;
+        }
+
+        .activity-item.expandable .activity-details.show ~ * .expandable-icon {
+            transform: rotate(180deg);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem 2rem;
+            color: #95a5a6;
+        }
+
+        .empty-state p {
+            margin: 0;
+            font-size: 1.1rem;
+        }
+
+        .stats-bar {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .stat-card h4 {
+            margin: 0;
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .stat-card .stat-number {
+            font-size: 1.8rem;
+            font-weight: bold;
+            margin: 0.5rem 0 0 0;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn {
+            padding: 0.6rem 1.2rem;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-danger {
+            background-color: #e74c3c;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background-color: #c0392b;
+        }
+
+        .message {
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+            display: none;
+        }
+
+        .message.success {
+            background-color: #d4edda;
+            color: #155724;
+            border-left: 4px solid #27ae60;
+        }
+
+        .message.error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border-left: 4px solid #e74c3c;
+        }
+
+        .sync-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.4rem 0.8rem;
+            background-color: #e8f5e9;
+            color: #27ae60;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .sync-indicator.syncing {
+            background-color: #fff3cd;
+            color: #856404;
+            animation: pulse 1s infinite;
+        }
+
+        .sync-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: currentColor;
+            animation: blink 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+
+        @keyframes blink {
+            0%, 49%, 100% { opacity: 1; }
+            50%, 99% { opacity: 0.3; }
+        }
+
+        .advanced-filters {
+            background-color: #f8f9fa;
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin-bottom: 2rem;
+            border: 2px solid #ecf0f1;
+        }
+
+        .filters-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .filter-box {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .filter-box label {
+            font-weight: 600;
+            color: #2c3e50;
+            font-size: 0.9rem;
+        }
+
+        .filter-box input,
+        .filter-box select {
+            padding: 0.6rem 1rem;
+            border: 2px solid #ecf0f1;
+            border-radius: 6px;
+            font-family: inherit;
+            font-size: 0.9rem;
+        }
+
+        .filter-box input:focus,
+        .filter-box select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .filter-actions {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .btn-secondary {
+            background-color: #95a5a6;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background-color: #7f8c8d;
+        }
+
+        .btn-success {
+            background-color: #27ae60;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background-color: #229954;
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 0.5rem;
+            margin-top: 2rem;
+            padding: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .pagination button,
+        .pagination span {
+            padding: 0.6rem 0.8rem;
+            border: 1px solid #ecf0f1;
+            background-color: white;
+            cursor: pointer;
+            border-radius: 4px;
+            font-size: 0.9rem;
+        }
+
+        .pagination button:hover {
+            background-color: #f8f9fa;
+        }
+
+        .pagination .active {
+            background-color: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .pagination button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .export-menu {
+            position: relative;
+            display: inline-block;
+        }
+
+        .export-dropdown {
+            position: absolute;
+            background-color: white;
+            min-width: 150px;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+            padding: 0;
+            z-index: 1;
+            border-radius: 6px;
+            overflow: hidden;
+            display: none;
+            top: 100%;
+            right: 0;
+        }
+
+        .export-dropdown.show {
+            display: block;
+        }
+
+        .export-dropdown a {
+            color: #2c3e50;
+            padding: 0.8rem 1rem;
+            text-decoration: none;
+            display: block;
+            transition: background-color 0.3s;
+        }
+
+        .export-dropdown a:hover {
+            background-color: #f8f9fa;
+        }
+
+        @media (max-width: 768px) {
+            .monitoring-page {
+                padding: 1rem;
+            }
+
+            .page-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .monitoring-controls {
+                width: 100%;
+                flex-direction: column;
+            }
+
+            .filter-group {
+                width: 100%;
+            }
+
+            .filter-group select,
+            .filter-group input {
+                width: 100%;
+            }
+
+            .activity-item {
+                padding: 1rem;
+                gap: 1rem;
+            }
+
+            .stats-bar {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-container">
+            <div class="dropdown-menu">
+                <button class="dropdown-btn" onclick="toggleDropdown()">☰ القائمة الرئيسية</button>
+                <div class="dropdown-content" id="dropdownContent">
+                    <div class="dropdown-section">
+                        <div class="dropdown-user-info">
+                            <div class="dropdown-user-name" id="dropdownUserName">جاري التحميل...</div>
+                            <div class="dropdown-user-role" id="dropdownUserRole">المستخدم</div>
+                        </div>
+                    </div>
+
+                    <div class="dropdown-divider"></div>
+
+                    <div class="dropdown-section">
+                        <div class="dropdown-title">📚 الأقسام الرئيسية</div>
+                        <ul class="dropdown-links">
+                            <li><a href="index.html">🏠 الرئيسية</a></li>
+                            <li><a href="manage-accounts.html">👥 إدارة الحسابات</a></li>
+                            <li><a href="cashier.html">💳 الكاشير</a></li>
+                            <li><a href="inventory.html">📦 المخزون</a></li>
+                            <li><a href="categories.html">🏷️ الأصناف</a></li>
+                        </ul>
+                    </div>
+
+                    <div class="dropdown-divider"></div>
+
+                    <div class="dropdown-section">
+                        <a href="#" onclick="logout(event)" class="dropdown-logout">تسجيل الخروج</a>
+                    </div>
+                </div>
+            </div>
+            <div class="navbar-brand">📡 مركز المراقبة</div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="monitoring-page">
+            <div class="page-header">
+                <h1>📡 مركز المراقبة والنشاطات</h1>
+                <div class="sync-indicator syncing" id="syncIndicator">
+                    <span class="sync-dot"></span>
+                    <span>متزامن</span>
+                </div>
+            </div>
+
+            <div id="successMessage" class="message success"></div>
+            <div id="errorMessage" class="message error"></div>
+
+            <!-- Advanced Filters Section -->
+            <div class="advanced-filters">
+                <div class="filters-row">
+                    <div class="filter-box">
+                        <label>🔍 البحث</label>
+                        <input type="text" id="searchInput" placeholder="ابحث عن نص..." onkeyup="filterActivities()">
+                    </div>
+                    <div class="filter-box">
+                        <label>📋 نوع النشاط</label>
+                        <select id="filterAction" onchange="filterActivities()">
+                            <option value="">جميع النشاطات</option>
+                            <option value="create_user">إنشاء حساب</option>
+                            <option value="login">تسجيل دخول</option>
+                            <option value="logout">تسجيل خروج</option>
+                            <option value="update_permissions">تحديث صلاحيات</option>
+                            <option value="delete_user">حذف حساب</option>
+                            <option value="add_item">إضافة منتج</option>
+                            <option value="update_item">تحديث منتج</option>
+                            <option value="delete_item">حذف منتج</option>
+                            <option value="make_sale">بيع</option>
+                        </select>
+                    </div>
+                    <div class="filter-box">
+                        <label>👤 المستخدم</label>
+                        <select id="filterUser" onchange="filterActivities()">
+                            <option value="">جميع المستخدمين</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="filters-row">
+                    <div class="filter-box">
+                        <label>📅 من التاريخ</label>
+                        <input type="date" id="dateFrom" onchange="filterActivities()">
+                    </div>
+                    <div class="filter-box">
+                        <label>📅 إلى التاريخ</label>
+                        <input type="date" id="dateTo" onchange="filterActivities()">
+                    </div>
+                    <div class="filter-box">
+                        <label>عدد النتائج</label>
+                        <select id="pageSize" onchange="filterActivities()">
+                            <option value="10">10</option>
+                            <option value="25" selected>25</option>
+                            <option value="50">50</option>
+                            <option value="100">100</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="filter-actions">
+                    <button class="btn btn-primary" onclick="refreshActivities()">🔄 تحديث</button>
+                    <button class="btn btn-secondary" onclick="resetFilters()">🔁 إعادة تعيين</button>
+                    <div class="export-menu">
+                        <button class="btn btn-success" onclick="toggleExportMenu()">📥 تصدير</button>
+                        <div class="export-dropdown" id="exportDropdown">
+                            <a href="#" onclick="exportAsJSON(); return false;">📄 JSON</a>
+                            <a href="#" onclick="exportAsCSV(); return false;">📊 CSV</a>
+                            <a href="#" onclick="exportAsHTML(); return false;">🌐 HTML</a>
+                        </div>
+                    </div>
+                    <button class="btn btn-danger" onclick="clearAllActivities()">🗑️ مسح الكل</button>
+                </div>
+            </div>
+
+            <div class="stats-bar">
+                <div class="stat-card">
+                    <h4>إجمالي النشاطات</h4>
+                    <p class="stat-number" id="total-activities">0</p>
+                </div>
+                <div class="stat-card">
+                    <h4>نتائج البحث</h4>
+                    <p class="stat-number" id="filtered-activities">0</p>
+                </div>
+                <div class="stat-card">
+                    <h4>نشاطات اليوم</h4>
+                    <p class="stat-number" id="today-activities">0</p>
+                </div>
+                <div class="stat-card">
+                    <h4>المستخدمون النشطون</h4>
+                    <p class="stat-number" id="active-users">0</p>
+                </div>
+            </div>
+
+            <div class="activities-container">
+                <ul class="activity-timeline" id="activitiesList">
+                    <li class="empty-state">
+                        <p>⏳ جاري تحميل النشاطات...</p>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Pagination -->
+            <div class="pagination" id="paginationContainer"></div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+    <script src="storage.js"></script>
+    <script src="lang.js"></script>
+    <script src="auth.js"></script>
+    <script>
+        let allActivities = [];
+        let filteredActivities = [];
+        let currentPage = 1;
+        let pageSize = 25;
+        let isSyncing = false;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            checkPageAccess();
+            addUserBar();
+            loadActivities();
+            populateUserFilter();
+            setDateDefaults();
+            
+            // تحديث النشاطات كل 5 ثواني
+            setInterval(() => {
+                loadActivitiesBackground();
+            }, 5000);
+        });
+
+        function setDateDefaults() {
+            const today = new Date();
+            const thirtyDaysAgo = new Date(today.getTime() - 30 * 24 * 60 * 60 * 1000);
+            
+            document.getElementById('dateTo').valueAsDate = today;
+            document.getElementById('dateFrom').valueAsDate = thirtyDaysAgo;
+        }
+
+        function populateUserFilter() {
+            const users = JSON.parse(localStorage.getItem('users')) || [];
+            const userSelect = document.getElementById('filterUser');
+            const usernames = new Set(allActivities.map(a => a.userId).filter(Boolean));
+            
+            usernames.forEach(username => {
+                const option = document.createElement('option');
+                option.value = username;
+                option.textContent = username;
+                userSelect.appendChild(option);
+            });
+        }
+
+        function loadActivitiesBackground() {
+            const newActivities = JSON.parse(localStorage.getItem('activities')) || [];
+            
+            // تحديث المؤشر
+            const syncIndicator = document.getElementById('syncIndicator');
+            if (syncIndicator) {
+                syncIndicator.classList.add('syncing');
+                setTimeout(() => {
+                    syncIndicator.classList.remove('syncing');
+                }, 500);
+            }
+
+            // التحقق من وجود نشاطات جديدة
+            if (newActivities.length !== allActivities.length) {
+                allActivities = newActivities;
+                populateUserFilter();
+                filterActivities();
+            }
+        }
+
+        function loadActivities() {
+            allActivities = JSON.parse(localStorage.getItem('activities')) || [];
+            populateUserFilter();
+            filterActivities();
+        }
+
+        function filterActivities() {
+            currentPage = 1;
+            const searchText = document.getElementById('searchInput').value.toLowerCase();
+            const selectedAction = document.getElementById('filterAction').value;
+            const selectedUser = document.getElementById('filterUser').value;
+            const dateFrom = document.getElementById('dateFrom').value;
+            const dateTo = document.getElementById('dateTo').value;
+            pageSize = parseInt(document.getElementById('pageSize').value);
+
+            filteredActivities = allActivities.filter(activity => {
+                // فلترة حسب النص
+                const matchSearch = !searchText || 
+                    activity.description.toLowerCase().includes(searchText) ||
+                    activity.userId.toLowerCase().includes(searchText) ||
+                    (activity.details && JSON.stringify(activity.details).toLowerCase().includes(searchText));
+
+                // فلترة حسب النوع
+                const matchAction = !selectedAction || activity.action === selectedAction;
+
+                // فلترة حسب المستخدم
+                const matchUser = !selectedUser || activity.userId === selectedUser;
+
+                // فلترة حسب التاريخ
+                const activityDate = new Date(activity.timestamp);
+                const fromDate = dateFrom ? new Date(dateFrom) : null;
+                const toDate = dateTo ? new Date(dateTo) : null;
+                
+                let matchDate = true;
+                if (fromDate) {
+                    fromDate.setHours(0, 0, 0, 0);
+                    matchDate = matchDate && activityDate >= fromDate;
+                }
+                if (toDate) {
+                    toDate.setHours(23, 59, 59, 999);
+                    matchDate = matchDate && activityDate <= toDate;
+                }
+
+                return matchSearch && matchAction && matchUser && matchDate;
+            });
+
+            filteredActivities.reverse(); // أحدث النشاطات أولاً
+            updateStats();
+            renderActivities();
+            renderPagination();
+        }
+
+        function renderActivities() {
+            const list = document.getElementById('activitiesList');
+            const startIndex = (currentPage - 1) * pageSize;
+            const endIndex = startIndex + pageSize;
+            const paginatedActivities = filteredActivities.slice(startIndex, endIndex);
+
+            if (paginatedActivities.length === 0) {
+                list.innerHTML = '<li class="empty-state"><p>لا توجد نشاطات</p></li>';
+                return;
+            }
+
+            let html = '';
+            paginatedActivities.forEach((activity, index) => {
+                const date = new Date(activity.timestamp);
+                const timeStr = date.toLocaleString('ar-SA', {
+                    year: 'numeric',
+                    month: '2-digit',
+                    day: '2-digit',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    second: '2-digit'
+                });
+
+                const badge = getActionBadge(activity.action);
+                const hasDetails = activity.details && Object.keys(activity.details).length > 0;
+
+                html += `
+                    <li class="activity-item ${hasDetails ? 'expandable' : ''}">
+                        <div class="activity-badge ${badge.class}">${badge.icon}</div>
+                        <div class="activity-content" ${hasDetails ? `onclick="toggleDetails(${startIndex + index})"` : ''}>
+                            <div class="activity-header">
+                                <div class="activity-action">
+                                    ${hasDetails ? '<span class="expandable-icon">▼</span>' : ''}
+                                    ${badge.label}
+                                </div>
+                                <div class="activity-time">${timeStr}</div>
+                            </div>
+                            <div class="activity-description">${activity.description}</div>
+                            ${activity.userId ? `<div class="activity-user">👤 ${activity.userId}</div>` : ''}
+                            ${hasDetails ? `
+                                <div class="activity-details" id="details-${startIndex + index}">
+                                    <strong>التفاصيل:</strong><br>
+                                    ${JSON.stringify(activity.details, null, 2)}
+                                </div>
+                            ` : ''}
+                        </div>
+                    </li>
+                `;
+            });
+
+            list.innerHTML = html;
+        }
+
+        function renderPagination() {
+            const totalPages = Math.ceil(filteredActivities.length / pageSize);
+            const container = document.getElementById('paginationContainer');
+
+            if (totalPages <= 1) {
+                container.innerHTML = '';
+                return;
+            }
+
+            let html = '';
+
+            // الزر السابق
+            html += `<button class="btn btn-secondary" ${currentPage === 1 ? 'disabled' : ''} onclick="goToPage(${currentPage - 1})">◄ السابق</button>`;
+
+            // أرقام الصفحات
+            const maxButtons = 5;
+            let startPage = Math.max(1, currentPage - Math.floor(maxButtons / 2));
+            let endPage = Math.min(totalPages, startPage + maxButtons - 1);
+            
+            if (endPage - startPage < maxButtons - 1) {
+                startPage = Math.max(1, endPage - maxButtons + 1);
+            }
+
+            if (startPage > 1) {
+                html += `<button class="btn btn-secondary" onclick="goToPage(1)">1</button>`;
+                if (startPage > 2) {
+                    html += `<span>...</span>`;
+                }
+            }
+
+            for (let i = startPage; i <= endPage; i++) {
+                html += `<button class="btn ${i === currentPage ? 'active' : 'btn-secondary'}" onclick="goToPage(${i})">${i}</button>`;
+            }
+
+            if (endPage < totalPages) {
+                if (endPage < totalPages - 1) {
+                    html += `<span>...</span>`;
+                }
+                html += `<button class="btn btn-secondary" onclick="goToPage(${totalPages})">${totalPages}</button>`;
+            }
+
+            // الزر التالي
+            html += `<button class="btn btn-secondary" ${currentPage === totalPages ? 'disabled' : ''} onclick="goToPage(${currentPage + 1})">التالي ►</button>`;
+
+            html += `<span style="margin-left: 1rem; color: #667eea; font-weight: 500;">الصفحة ${currentPage} من ${totalPages}</span>`;
+
+            container.innerHTML = html;
+        }
+
+        function goToPage(pageNum) {
+            currentPage = pageNum;
+            renderActivities();
+            renderPagination();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function toggleDetails(index) {
+            const details = document.getElementById(`details-${index}`);
+            if (details) {
+                details.classList.toggle('show');
+            }
+        }
+
+        function getActionBadge(action) {
+            const badges = {
+                'create_user': { icon: '✨', class: 'badge-create', label: 'إنشاء حساب جديد' },
+                'update_permissions': { icon: '🔐', class: 'badge-update', label: 'تحديث الصلاحيات' },
+                'delete_user': { icon: '💥', class: 'badge-delete', label: 'حذف حساب' },
+                'login': { icon: '🔓', class: 'badge-login', label: 'تسجيل دخول' },
+                'logout': { icon: '🔒', class: 'badge-logout', label: 'تسجيل خروج' },
+                'add_item': { icon: '➕', class: 'badge-create', label: 'إضافة منتج' },
+                'update_item': { icon: '✏️', class: 'badge-update', label: 'تحديث منتج' },
+                'delete_item': { icon: '🗑️', class: 'badge-delete', label: 'حذف منتج' },
+                'make_sale': { icon: '💰', class: 'badge-create', label: 'عملية بيع' }
+            };
+            
+            return badges[action] || { icon: '📝', class: 'badge-default', label: action };
+        }
+
+        function updateStats() {
+            const totalActivities = allActivities.length;
+            const today = new Date().toDateString();
+            const todayActivities = allActivities.filter(a => 
+                new Date(a.timestamp).toDateString() === today
+            ).length;
+
+            const activeUsers = new Set(allActivities.map(a => a.userId)).size;
+            const filteredCount = filteredActivities.length;
+
+            document.getElementById('total-activities').textContent = totalActivities;
+            document.getElementById('filtered-activities').textContent = filteredCount;
+            document.getElementById('today-activities').textContent = todayActivities;
+            document.getElementById('active-users').textContent = activeUsers;
+        }
+
+        function refreshActivities() {
+            loadActivities();
+            showSuccess('✅ تم تحديث النشاطات');
+        }
+
+        function resetFilters() {
+            document.getElementById('searchInput').value = '';
+            document.getElementById('filterAction').value = '';
+            document.getElementById('filterUser').value = '';
+            setDateDefaults();
+            document.getElementById('pageSize').value = '25';
+            currentPage = 1;
+            filterActivities();
+            showSuccess('✅ تم إعادة تعيين المرشحات');
+        }
+
+        function toggleExportMenu() {
+            const menu = document.getElementById('exportDropdown');
+            menu.classList.toggle('show');
+        }
+
+        function exportAsJSON() {
+            const dataStr = JSON.stringify(filteredActivities, null, 2);
+            downloadFile(dataStr, 'activities.json', 'application/json');
+            toggleExportMenu();
+            showSuccess('✅ تم تصدير البيانات كـ JSON');
+        }
+
+        function exportAsCSV() {
+            let csv = 'الإجراء,المراقب,الوصف,الوقت,التفاصيل\n';
+            filteredActivities.forEach(activity => {
+                const badge = getActionBadge(activity.action);
+                const date = new Date(activity.timestamp).toLocaleString('ar-SA');
+                const details = activity.details ? JSON.stringify(activity.details) : '';
+                csv += `"${badge.label}","${activity.userId}","${activity.description}","${date}","${details}"\n`;
+            });
+            downloadFile(csv, 'activities.csv', 'text/csv');
+            toggleExportMenu();
+            showSuccess('✅ تم تصدير البيانات كـ CSV');
+        }
+
+        function exportAsHTML() {
+            let html = `<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>تقرير النشاطات</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f5f5f5; }
+        .container { max-width: 1000px; margin: 2rem auto; background: white; padding: 2rem; border-radius: 8px; }
+        h1 { color: #2c3e50; text-align: center; }
+        table { width: 100%; border-collapse: collapse; margin-top: 2rem; }
+        th { background: #667eea; color: white; padding: 1rem; text-align: right; }
+        td { padding: 0.8rem; border-bottom: 1px solid #ecf0f1; }
+        tr:hover { background: #f8f9fa; }
+        .badge { display: inline-block; padding: 0.4rem 0.8rem; border-radius: 4px; color: white; font-weight: bold; }
+        .badge-create { background: #27ae60; }
+        .badge-update { background: #3498db; }
+        .badge-delete { background: #e74c3c; }
+        .badge-login { background: #16a085; }
+        .badge-logout { background: #f39c12; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📡 تقرير النشاطات</h1>
+        <p>تاريخ التقرير: ${new Date().toLocaleString('ar-SA')}</p>
+        <p>إجمالي النشاطات: ${filteredActivities.length}</p>
+        <table>
+            <thead>
+                <tr>
+                    <th>الإجراء</th>
+                    <th>المستخدم</th>
+                    <th>الوصف</th>
+                    <th>الوقت</th>
+                </tr>
+            </thead>
+            <tbody>`;
+
+            filteredActivities.forEach(activity => {
+                const badge = getActionBadge(activity.action);
+                const date = new Date(activity.timestamp).toLocaleString('ar-SA');
+                html += `
+                <tr>
+                    <td><span class="badge badge-${badge.class.replace('badge-', '')}">${badge.label}</span></td>
+                    <td>${activity.userId}</td>
+                    <td>${activity.description}</td>
+                    <td>${date}</td>
+                </tr>`;
+            });
+
+            html += `
+            </tbody>
+        </table>
+    </div>
+</body>
+</html>`;
+            downloadFile(html, 'activities.html', 'text/html');
+            toggleExportMenu();
+            showSuccess('✅ تم تصدير البيانات كـ HTML');
+        }
+
+        function downloadFile(data, filename, mimeType) {
+            const blob = new Blob([data], { type: mimeType });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            window.URL.revokeObjectURL(url);
+            document.body.removeChild(a);
+        }
+
+        function clearAllActivities() {
+            if (!confirm('⚠️ هل أنت متأكد من حذف جميع النشاطات؟ لا يمكن التراجع عن هذا الإجراء!')) {
+                return;
+            }
+
+            localStorage.setItem('activities', JSON.stringify([]));
+            loadActivities();
+            showSuccess('✅ تم مسح جميع النشاطات');
+        }
+
+        function showSuccess(message) {
+            const msg = document.getElementById('successMessage');
+            msg.textContent = message;
+            msg.style.display = 'block';
+            setTimeout(() => {
+                msg.style.display = 'none';
+            }, 3000);
+        }
+
+        function showError(message) {
+            const msg = document.getElementById('errorMessage');
+            msg.textContent = message;
+            msg.style.display = 'block';
+        }
+
+        // إغلاق القائمة عند النقر خارجها
+        document.addEventListener('click', (e) => {
+            const exportMenu = document.getElementById('exportDropdown');
+            const exportBtn = document.querySelector('.export-menu');
+            if (exportMenu && !exportBtn.contains(e.target)) {
+                exportMenu.classList.remove('show');
+            }
+        });
+    </script>
+</body>
+</html>

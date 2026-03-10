@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تسجيل الدخول - متجر التعليم</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Helvetica Neue', sans-serif;
+            background: linear-gradient(135deg, #0a0e27 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Animated background elements */
+        .bg-element {
+            position: fixed;
+            border-radius: 50%;
+            opacity: 0.05;
+            z-index: 0;
+        }
+
+        .bg-1 {
+            width: 300px;
+            height: 300px;
+            background: linear-gradient(135deg, #00d4ff, #7c3aed);
+            top: -50px;
+            right: -50px;
+            animation: float 20s infinite;
+        }
+
+        .bg-2 {
+            width: 200px;
+            height: 200px;
+            background: linear-gradient(135deg, #ff006e, #fb5607);
+            bottom: 50px;
+            left: -100px;
+            animation: float 15s infinite reverse;
+        }
+
+        .bg-3 {
+            width: 250px;
+            height: 250px;
+            background: linear-gradient(135deg, #00d4ff, #06ffa5);
+            bottom: -100px;
+            right: 100px;
+            animation: float 25s infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(30px); }
+        }
+
+        .login-wrapper {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            max-width: 500px;
+        }
+
+        .login-container {
+            background: rgba(20, 33, 62, 0.95);
+            backdrop-filter: blur(30px);
+            border: 1.5px solid rgba(99, 102, 241, 0.35);
+            border-radius: 18px;
+            padding: 4rem;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.6), 0 0 60px rgba(123, 58, 237, 0.2);
+            animation: slideIn 0.7s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .logo {
+            width: 75px;
+            height: 75px;
+            background: linear-gradient(135deg, #7c3aed 0%, #ec4899 100%);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.3rem;
+            margin: 0 auto 1.3rem;
+            box-shadow: 0 14px 35px rgba(123, 58, 237, 0.4);
+            animation: pulse 2s infinite;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .site-name {
+            font-size: 2.1rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #00d4ff 0%, #7c3aed 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.7rem;
+            letter-spacing: 0.5px;
+        }
+
+        .site-subtitle {
+            color: #a0aec0;
+            font-size: 0.95rem;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+        }
+
+        .login-form {
+            animation: fadeIn 0.8s ease-out 0.2s both;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        .toggle-group {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2.5rem;
+            background: rgba(99, 102, 241, 0.08);
+            padding: 0.7rem;
+            border-radius: 10px;
+            border: 1.5px solid rgba(99, 102, 241, 0.2);
+        }
+
+        .toggle-btn {
+            flex: 1;
+            padding: 0.8rem;
+            border: none;
+            background: transparent;
+            color: #a0aec0;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            font-weight: 700;
+            font-size: 0.95rem;
+            letter-spacing: 0.3px;
+        }
+
+        .toggle-btn.active {
+            background: linear-gradient(135deg, #7c3aed 0%, #ec4899 100%);
+            color: white;
+            box-shadow: 0 6px 20px rgba(123, 58, 237, 0.35);
+            transform: translateY(-2px);
+        }
+
+        .form-group {
+            margin-bottom: 1.8rem;
+        }
+
+        label {
+            display: block;
+            color: #e0e7ff;
+            font-weight: 700;
+            margin-bottom: 0.8rem;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            letter-spacing: 0.3px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 1.1rem;
+            background: rgba(255, 255, 255, 0.07);
+            border: 2px solid rgba(99, 102, 241, 0.3);
+            border-radius: 10px;
+            color: #e0e7ff;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            font-family: inherit;
+            font-weight: 500;
+        }
+
+        .form-group input::placeholder {
+            color: #6b7280;
+            font-weight: 400;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            background: rgba(255, 255, 255, 0.1);
+            border-color: #7c3aed;
+            box-shadow: 0 0 25px rgba(123, 58, 237, 0.25);
+        }
+
+        .password-toggle {
+            position: absolute;
+            left: 14px;
+            top: 50px;
+            cursor: pointer;
+            color: #a0aec0;
+            font-size: 1.2rem;
+            transition: all 0.3s;
+            user-select: none;
+        }
+
+        .password-toggle:hover {
+            color: #7c3aed;
+            transform: scale(1.1);
+        }
+
+        .form-group {
+            position: relative;
+        }
+
+        .remember-forgot {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2.5rem;
+            font-size: 0.9rem;
+            gap: 1rem;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+            accent-color: #7c3aed;
+            border-radius: 4px;
+        }
+
+        .checkbox-group label {
+            margin: 0;
+            color: #a0aec0;
+            cursor: pointer;
+            font-weight: 600;
+            letter-spacing: 0.2px;
+        }
+
+        .forgot-link {
+            color: #7c3aed;
+            text-decoration: none;
+            transition: all 0.3s;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+        }
+
+        .forgot-link:hover {
+            color: #ec4899;
+            text-decoration: underline;
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 1.2rem;
+            background: linear-gradient(135deg, #7c3aed 0%, #ec4899 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.05rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 12px 30px rgba(123, 58, 237, 0.35);
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 1.8rem;
+            letter-spacing: 0.5px;
+        }
+
+        .login-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.15);
+            transition: left 0.35s ease;
+        }
+
+        .login-btn:hover::before {
+            left: 100%;
+        }
+
+        .login-btn:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 16px 40px rgba(123, 58, 237, 0.45);
+        }
+
+        .login-btn:active:not(:disabled) {
+            transform: translateY(-1px);
+        }
+
+        .login-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .btn-spinner {
+            display: inline-block;
+            margin-left: 0.5rem;
+            vertical-align: middle;
+        }
+
+        .spinner {
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-top: 2px solid white;
+            border-radius: 50%;
+            width: 14px;
+            height: 14px;
+            animation: spin 0.6s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .message {
+            padding: 1.2rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+            display: none;
+            border-left: 4px solid;
+            animation: slideDown 0.35s ease;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-15px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message.error {
+            background: rgba(239, 68, 68, 0.15);
+            color: #fca5a5;
+            border-left-color: #ef4444;
+        }
+
+        .message.success {
+            background: rgba(16, 185, 129, 0.15);
+            color: #86efac;
+            border-left-color: #10b981;
+        }
+
+        .message.info {
+            background: rgba(59, 130, 246, 0.15);
+            color: #93c5fd;
+            border-left-color: #3b82f6;
+        }
+
+        .divider {
+            text-align: center;
+            margin: 2.5rem 0;
+            position: relative;
+            color: #6b7280;
+            font-size: 0.85rem;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+        }
+
+        .divider::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 1.5px;
+            background: linear-gradient(to right, transparent, rgba(99, 102, 241, 0.25), transparent);
+        }
+
+        .divider span {
+            background: rgba(20, 33, 62, 0.9);
+            padding: 0 1rem;
+            position: relative;
+        }
+
+        .signup-section {
+            text-align: center;
+            color: #a0aec0;
+            font-size: 0.9rem;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+        }
+
+        .signup-section a {
+            color: #7c3aed;
+            text-decoration: none;
+            font-weight: 800;
+            transition: all 0.3s;
+            letter-spacing: 0.3px;
+        }
+
+        .signup-section a:hover {
+            color: #ec4899;
+            text-decoration: underline;
+        }
+
+        .input-validation {
+            font-size: 0.8rem;
+            color: #4b5563;
+            margin-top: 0.5rem;
+            display: none;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+        }
+
+        .input-validation.error {
+            color: #fca5a5;
+            display: block;
+        }
+
+        .input-validation.success {
+            color: #86efac;
+            display: block;
+        }
+
+        .security-note {
+            text-align: center;
+            font-size: 0.85rem;
+            color: #a0aec0;
+            margin-top: 1.8rem;
+            padding-top: 1.8rem;
+            border-top: 1.5px solid rgba(99, 102, 241, 0.2);
+            line-height: 1.8;
+            font-weight: 500;
+            letter-spacing: 0.3px;
+        }
+
+        @media (max-width: 768px) {
+            .login-container {
+                padding: 2rem;
+            }
+
+            .site-name {
+                font-size: 1.5rem;
+            }
+
+            .login-btn {
+                padding: 0.9rem;
+            }
+
+            .login-form {
+                animation: none;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="modern.css">
+</head>
+<body>
+    <!-- Background elements -->
+    <div class="bg-element bg-1"></div>
+    <div class="bg-element bg-2"></div>
+    <div class="bg-element bg-3"></div>
+
+    <div class="login-wrapper">
+        <div class="login-container">
+            <!-- Header -->
+            <div class="login-header">
+                <div class="logo">🔐</div>
+                <div class="site-name">متجر التعليم</div>
+                <div class="site-subtitle">إدارة متكاملة وحديثة</div>
+            </div>
+
+            <!-- Messages -->
+            <div id="errorMessage" class="message error"></div>
+            <div id="successMessage" class="message success"></div>
+            <div id="infoMessage" class="message info" style="display:none;"></div>
+
+            <!-- Login Form -->
+            <form class="login-form" onsubmit="handleLogin(event)">
+                <!-- Toggle Buttons -->
+                <div class="toggle-group">
+                    <button type="button" class="toggle-btn active" onclick="switchLoginType('code')">🔑 الكود</button>
+                    <button type="button" class="toggle-btn" onclick="switchLoginType('username')">👤 الاسم</button>
+                </div>
+
+                <!-- Login Input -->
+                <div class="form-group" id="inputGroup">
+                    <label for="login">🔑 الكود</label>
+                    <input type="text" id="login" placeholder="أدخل الكود الخاص بك" required autocomplete="off">
+                    <div class="input-validation" id="loginValidation"></div>
+                </div>
+
+                <!-- Password Input -->
+                <div class="form-group">
+                    <label for="password">🔒 كلمة المرور</label>
+                    <input type="password" id="password" placeholder="أدخل كلمة المرور" required autocomplete="off">
+                    <span class="password-toggle" id="passwordToggle" onclick="togglePasswordVisibility()">👁️</span>
+                    <div class="input-validation" id="passwordValidation"></div>
+                </div>
+
+                <!-- Remember & Forgot -->
+                <div class="remember-forgot">
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="rememberMe">
+                        <label for="rememberMe">تذكري</label>
+                    </div>
+                    <a href="forgot-password.html" class="forgot-link">نسيت كلمة المرور؟</a>
+                </div>
+
+                <!-- Login Button -->
+                <button type="submit" class="login-btn" id="loginBtn">
+                    تسجيل الدخول
+                    <span class="btn-spinner" id="btnSpinner" style="display:none;">
+                        <span class="spinner"></span>
+                    </span>
+                </button>
+            </form>
+
+            <!-- Divider -->
+            <div class="divider"><span>نصائح أمنية</span></div>
+
+            <!-- Security Notes -->
+            <div class="security-note">
+                ✓ لا تشارك بيانات حسابك مع أحد<br>
+                ✓ استخدم جهاز موثوق لتسجيل الدخول<br>
+                ✓ تأكد من إغلاق المتصفح عند الانتهاء
+            </div>
+        </div>
+    </div>
+
+    <script src="storage.js"></script>
+    <script src="lang.js"></script>
+    <script src="auth.js"></script>
+    <script src="config.js"></script>
+    <script>
+        let loginType = 'code';
+        let failedAttempts = 0;
+        const MAX_ATTEMPTS = 5;
+        const LOCKOUT_TIME = 300000; // 5 minutes
+
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeUsers();
+            applySiteConfig();
+            restoreSavedCredentials();
+            setupInputValidation();
+            checkLockoutStatus();
+        });
+
+        function setupInputValidation() {
+            const loginInput = document.getElementById('login');
+            const passwordInput = document.getElementById('password');
+
+            loginInput.addEventListener('input', validateLoginInput);
+            passwordInput.addEventListener('input', validatePasswordInput);
+        }
+
+        function validateLoginInput() {
+            const loginInput = document.getElementById('login');
+            const loginValidation = document.getElementById('loginValidation');
+
+            if (loginInput.value.length === 0) {
+                loginValidation.classList.remove('error', 'success');
+                return;
+            }
+
+            if (loginInput.value.length < 2) {
+                loginValidation.classList.add('error');
+                loginValidation.classList.remove('success');
+                loginValidation.textContent = '❌ قيمة قصيرة جداً';
+            } else {
+                loginValidation.classList.remove('error');
+                loginValidation.classList.add('success');
+                loginValidation.textContent = '✓ يبدو صحيحاً';
+            }
+        }
+
+        function validatePasswordInput() {
+            const passwordInput = document.getElementById('password');
+            const passwordValidation = document.getElementById('passwordValidation');
+
+            if (passwordInput.value.length === 0) {
+                passwordValidation.classList.remove('error', 'success');
+                return;
+            }
+
+            if (passwordInput.value.length < 4) {
+                passwordValidation.classList.add('error');
+                passwordValidation.classList.remove('success');
+                passwordValidation.textContent = '❌ كلمة مرور قصيرة';
+            } else {
+                passwordValidation.classList.remove('error');
+                passwordValidation.classList.add('success');
+                passwordValidation.textContent = '✓ كلمة مرور صحيحة';
+            }
+        }
+
+        function switchLoginType(type) {
+            loginType = type;
+            const buttons = document.querySelectorAll('.toggle-btn');
+            buttons.forEach(btn => btn.classList.remove('active'));
+            event.target.closest('button').classList.add('active');
+
+            const label = document.querySelector('#inputGroup label');
+            const input = document.getElementById('login');
+
+            if (type === 'code') {
+                label.innerHTML = '🔑 الكود';
+                input.placeholder = 'أدخل الكود الخاص بك';
+            } else {
+                label.innerHTML = '👤 اسم المستخدم';
+                input.placeholder = 'أدخل اسم المستخدم';
+            }
+
+            input.value = '';
+            document.getElementById('loginValidation').classList.remove('error', 'success');
+        }
+
+        function togglePasswordVisibility() {
+            const passwordInput = document.getElementById('password');
+            const passwordToggle = document.getElementById('passwordToggle');
+
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                passwordToggle.textContent = '🙈';
+            } else {
+                passwordInput.type = 'password';
+                passwordToggle.textContent = '👁️';
+            }
+        }
+
+        function restoreSavedCredentials() {
+            if (localStorage.getItem('rememberMe') === 'true') {
+                const login = localStorage.getItem('rememberedLogin');
+                if (login) {
+                    document.getElementById('login').value = login;
+                    document.getElementById('rememberMe').checked = true;
+                    validateLoginInput();
+                }
+            }
+        }
+
+        function checkLockoutStatus() {
+            const lockoutTime = localStorage.getItem('loginLockoutTime');
+            if (lockoutTime) {
+                const now = Date.now();
+                if (now < parseInt(lockoutTime)) {
+                    const remainingTime = Math.ceil((parseInt(lockoutTime) - now) / 1000);
+                    lockLoginForm(`تم حظر محاولات الدخول مؤقتاً، يرجى المحاولة بعد ${remainingTime} ثانية`);
+                } else {
+                    localStorage.removeItem('loginLockoutTime');
+                    localStorage.removeItem('loginFailedAttempts');
+                    failedAttempts = 0;
+                }
+            }
+
+            failedAttempts = parseInt(localStorage.getItem('loginFailedAttempts') || '0');
+        }
+
+        function lockLoginForm(message) {
+            const loginBtn = document.getElementById('loginBtn');
+            const loginInput = document.getElementById('login');
+            const passwordInput = document.getElementById('password');
+
+            loginBtn.disabled = true;
+            loginInput.disabled = true;
+            passwordInput.disabled = true;
+
+            const errorMsg = document.getElementById('errorMessage');
+            errorMsg.textContent = message;
+            errorMsg.style.display = 'block';
+        }
+
+        function handleLogin(event) {
+            event.preventDefault();
+
+            const loginValue = document.getElementById('login').value.trim();
+            const password = document.getElementById('password').value;
+            const rememberMe = document.getElementById('rememberMe').checked;
+
+            if (loginValue.length < 2 || password.length < 4) {
+                showError('❌ الرجاء التحقق من البيانات المدخلة');
+                return;
+            }
+
+            const loginBtn = document.getElementById('loginBtn');
+            const btnSpinner = document.getElementById('btnSpinner');
+            loginBtn.disabled = true;
+            btnSpinner.style.display = 'inline-block';
+
+            setTimeout(() => {
+                performLogin(loginValue, password, rememberMe, loginBtn, btnSpinner);
+            }, 500);
+        }
+
+        function performLogin(loginValue, password, rememberMe, loginBtn, btnSpinner) {
+            const users = JSON.parse(localStorage.getItem('users')) || [];
+            let user = null;
+
+            if (loginType === 'code') {
+                user = users.find(u => ((u.code === loginValue) || (u.username === loginValue)) && u.password === password);
+            } else {
+                user = users.find(u => u.username === loginValue && u.password === password);
+            }
+
+            const errorMsg = document.getElementById('errorMessage');
+            const successMsg = document.getElementById('successMessage');
+
+            if (!user) {
+                failedAttempts++;
+                localStorage.setItem('loginFailedAttempts', failedAttempts.toString());
+
+                let errorText = '❌ بيانات الدخول غير صحيحة';
+                
+                if (failedAttempts >= MAX_ATTEMPTS) {
+                    localStorage.setItem('loginLockoutTime', (Date.now() + LOCKOUT_TIME).toString());
+                    errorText = '🔒 تم حظر حسابك مؤقتاً لمدة 5 دقائق';
+                    lockLoginForm(errorText);
+                } else {
+                    const remaining = MAX_ATTEMPTS - failedAttempts;
+                    errorText += ` (محاولات متبقية: ${remaining})`;
+                    
+                    errorMsg.textContent = errorText;
+                    errorMsg.style.display = 'block';
+                    successMsg.style.display = 'none';
+
+                    loginBtn.disabled = false;
+                    btnSpinner.style.display = 'none';
+                }
+
+                return;
+            }
+
+            localStorage.setItem('loginFailedAttempts', '0');
+            failedAttempts = 0;
+
+            const activity = {
+                id: Date.now().toString(),
+                userId: user.id,
+                username: user.username,
+                action: 'login',
+                description: 'تسجيل دخول إلى النظام',
+                timestamp: new Date().toISOString(),
+                details: { userRole: user.role, userFullName: user.fullName }
+            };
+
+            let activities = JSON.parse(localStorage.getItem('activities')) || [];
+            activities.push(activity);
+            localStorage.setItem('activities', JSON.stringify(activities));
+
+            user.lastLogin = new Date().toISOString();
+            localStorage.setItem('users', JSON.stringify(users));
+
+            localStorage.setItem('currentUser', JSON.stringify(user));
+            localStorage.setItem('loginTime', new Date().toISOString());
+
+            if (rememberMe) {
+                localStorage.setItem('rememberMe', 'true');
+                localStorage.setItem('rememberedLogin', loginValue);
+            } else {
+                localStorage.removeItem('rememberMe');
+                localStorage.removeItem('rememberedLogin');
+            }
+
+            successMsg.textContent = '✓ مرحباً ' + (user.fullName || user.username) + '! جاري التحويل...';
+            successMsg.style.display = 'block';
+            errorMsg.style.display = 'none';
+
+            btnSpinner.style.display = 'none';
+
+            setTimeout(() => {
+                window.location.href = 'index.html';
+            }, 1500);
+        }
+
+        function showError(message) {
+            const errorMsg = document.getElementById('errorMessage');
+            errorMsg.textContent = message;
+            errorMsg.style.display = 'block';
+            document.getElementById('successMessage').style.display = 'none';
+        }
+
+        function applySiteConfig() {
+            const config = getSiteConfig();
+            const siteName = document.querySelector('.site-name');
+            if (siteName) siteName.textContent = config.siteName;
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,965 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الأصناف - نظام إدارة المكتبة</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="modern.css">
+    <style>
+        .management-page {
+            padding: 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .page-header h1 {
+            color: var(--dark-text);
+            margin: 0;
+            font-size: 2rem;
+        }
+
+        .page-header p {
+            color: var(--text-secondary);
+        }
+
+        .tools-section {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            align-items: center;
+            padding: 1.5rem;
+            background: rgba(26, 31, 54, 0.3);
+            border-radius: 8px;
+            border: 1px solid rgba(99, 102, 241, 0.2);
+        }
+
+        .tools-section button:first-child {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 0.8rem 1.5rem;
+            font-weight: 600;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+            flex-shrink: 0;
+        }
+
+        .tools-section button:first-child:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .search-filter-section {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .search-input {
+            flex: 1;
+            min-width: 250px;
+            padding: 0.8rem;
+            border: 2px solid rgba(99, 102, 241, 0.2);
+            border-radius: 6px;
+            font-size: 0.9rem;
+            background-color: rgba(10, 14, 39, 0.5);
+            color: var(--dark-text);
+            transition: all 0.3s;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            background-color: rgba(10, 14, 39, 0.7);
+        }
+
+        .view-toggle {
+            display: flex;
+            gap: 0.3rem;
+            background: rgba(26, 31, 54, 0.3);
+            padding: 0.3rem;
+            border-radius: 6px;
+        }
+
+        .view-btn {
+            padding: 0.6rem 0.8rem;
+            border: 2px solid rgba(99, 102, 241, 0.2);
+            background: rgba(26, 31, 54, 0.4);
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 1rem;
+            color: var(--dark-text);
+        }
+
+        .view-btn.active {
+            border-color: #667eea;
+            background: #f0f4ff;
+        }
+
+        .stats-bar {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .stat-card h4 {
+            margin: 0;
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .stat-card .stat-number {
+            font-size: 1.8rem;
+            font-weight: bold;
+            margin: 0.5rem 0 0 0;
+        }
+
+        .categories-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .categories-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .categories-list.hidden {
+            display: none;
+        }
+
+        .categories-grid.hidden {
+            display: none;
+        }
+
+        .category-card {
+            background: rgba(26, 31, 54, 0.6);
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+            overflow: hidden;
+            transition: transform 0.3s, box-shadow 0.3s;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid rgba(99, 102, 241, 0.2);
+        }
+
+        .category-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .category-header {
+            padding: 1.5rem 1rem;
+            padding-bottom: 0.5rem;
+        }
+
+        .category-header h3 {
+            margin: 0;
+            color: var(--dark-text);
+            font-size: 1.2rem;
+        }
+
+        .category-body {
+            padding: 1rem;
+            flex: 1;
+        }
+
+        .category-body p {
+            margin: 0 0 1rem 0;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .category-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .stat {
+            text-align: center;
+            padding: 0.8rem;
+            background: rgba(26, 31, 54, 0.5);
+            border-radius: 6px;
+        }
+
+        .stat-label {
+            display: block;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.3rem;
+        }
+
+        .stat-value {
+            display: block;
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: var(--primary-light);
+        }
+
+        .category-actions {
+            padding: 1rem;
+            background: rgba(26, 31, 54, 0.5);
+            border-top: 1px solid rgba(99, 102, 241, 0.2);
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .category-row {
+            background: rgba(26, 31, 54, 0.6);
+            padding: 1rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            border: 1px solid rgba(99, 102, 241, 0.2);
+        }
+
+        .category-row-info {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .category-row-name {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--dark-text);
+            margin-bottom: 0.3rem;
+        }
+
+        .category-row-desc {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+        }
+
+        .category-row-stats {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .btn {
+            padding: 0.6rem 1.2rem;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+        }
+
+        .btn-success {
+            background: var(--success-color);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: var(--success-dark);
+        }
+
+        .btn-danger {
+            background: var(--danger-color);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: var(--danger-dark);
+        }
+
+        .btn-secondary {
+            background: #95a5a6;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #7f8c8d;
+        }
+
+        .btn-small {
+            padding: 0.4rem 0.8rem;
+            font-size: 0.8rem;
+            flex: 1;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.4);
+        }
+
+        .modal-content {
+            background-color: rgba(26, 31, 54, 0.95);
+            margin: 5% auto;
+            padding: 2rem;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 600px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.5);
+            border: 1px solid rgba(99, 102, 241, 0.2);
+        }
+
+        .close {
+            color: var(--text-secondary);
+            float: left;
+            font-size: 2rem;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .close:hover {
+            color: var(--dark-text);
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--dark-text);
+            font-weight: 500;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 0.8rem;
+            border: 1px solid rgba(99, 102, 241, 0.2);
+            border-radius: 6px;
+            font-size: 0.9rem;
+            font-family: inherit;
+            background-color: rgba(10, 14, 39, 0.5);
+            color: var(--dark-text);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .color-input-wrapper {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .color-input-wrapper input[type="color"] {
+            width: 80px;
+            height: 50px;
+            border: 2px solid #ecf0f1;
+            cursor: pointer;
+        }
+
+        .form-buttons {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .form-buttons button {
+            flex: 1;
+        }
+
+        .footer {
+            background: #2c3e50;
+            color: white;
+            text-align: center;
+            padding: 2rem;
+            margin-top: 3rem;
+        }
+
+        @media (max-width: 768px) {
+            .categories-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .category-row {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .tools-section {
+                flex-direction: column;
+            }
+
+            .tools-section button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-container">
+            <div class="dropdown-menu">
+                <button class="dropdown-btn" onclick="toggleDropdown()">☰ القائمة الرئيسية</button>
+                <div class="dropdown-content" id="dropdownContent">
+                    <div class="dropdown-section">
+                        <div class="dropdown-user-info">
+                            <div class="dropdown-user-name" id="dropdownUserName">جاري التحميل...</div>
+                            <div class="dropdown-user-role" id="dropdownUserRole">المستخدم</div>
+                        </div>
+                    </div>
+
+                    <div class="dropdown-divider"></div>
+
+                    <div class="dropdown-section">
+                        <div class="dropdown-title">📚 الأقسام الرئيسية</div>
+                        <ul class="dropdown-links">
+                            <li><a href="index.html">🏠 الرئيسية</a></li>
+                            <li><a href="manage-accounts.html">👥 إدارة الحسابات</a></li>
+                            <li><a href="cashier.html">💳 الكاشير</a></li>
+                            <li><a href="inventory.html">📦 المخزون</a></li>
+                            <li><a href="categories.html">🏷️ الأصناف</a></li>
+                        </ul>
+                    </div>
+
+                    <div class="dropdown-section">
+                        <div class="dropdown-title">📊 التقارير والإدارة</div>
+                        <ul class="dropdown-links">
+                            <li><a href="reports.html">📊 التقارير</a></li>
+                            <li><a href="holidays.html">🏖️ الإجازات</a></li>
+                        </ul>
+                    </div>
+
+                    <div class="dropdown-divider"></div>
+
+                    <div class="dropdown-section">
+                        <a href="#" onclick="logout(event)" class="dropdown-logout">تسجيل الخروج</a>
+                    </div>
+                </div>
+            </div>
+            <div class="navbar-brand">📚 متجر التعليم</div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="management-page">
+            <!-- 1. Header & Stats -->
+            <div class="page-header">
+                <div>
+                    <h1>🏷️ إدارة أصناف الكتب</h1>
+                    <p style="color: var(--text-secondary); margin: 0.5rem 0 0 0;">تنظيم وإدارة جميع أصناف المنتجات</p>
+                </div>
+            </div>
+
+            <!-- 2. Quick Stats -->
+            <div class="stats-bar">
+                <div class="stat-card">
+                    <h4>إجمالي الأصناف</h4>
+                    <p class="stat-number" id="totalCategories">0</p>
+                </div>
+                <div class="stat-card">
+                    <h4>إجمالي الكتب</h4>
+                    <p class="stat-number" id="totalBooks">0</p>
+                </div>
+                <div class="stat-card">
+                    <h4>القيمة الإجمالية</h4>
+                    <p class="stat-number" id="totalValue" style="font-size: 1.2rem;">0 ج.م</p>
+                </div>
+                <div class="stat-card">
+                    <h4>متوسط كتب/صنف</h4>
+                    <p class="stat-number" id="avgBooks">0</p>
+                </div>
+            </div>
+
+            <!-- 3. Main Actions -->
+            <div class="tools-section" style="margin-bottom: 2rem; border-bottom: 2px solid rgba(99, 102, 241, 0.2); padding-bottom: 2rem;">
+                <button onclick="openAddCategoryForm()" class="btn btn-success" style="flex: 0 1 auto; padding: 1rem 2rem; font-size: 1.1rem;">
+                    ➕ إضافة صنف جديد
+                </button>
+                <button onclick="sortCategories()" class="btn btn-secondary">🔤 ترتيب أبجدي</button>
+                <button onclick="exportCategories()" class="btn btn-secondary">📥 تصدير</button>
+                <button onclick="document.getElementById('importFile').click()" class="btn btn-secondary">📤 استيراد</button>
+                <input type="file" id="importFile" accept=".json" style="display:none" onchange="importCategories(event)">
+            </div>
+
+            <!-- 4. Search & View Toggle -->
+            <div class="search-filter-section">
+                <input type="text" id="searchCategory" placeholder="🔍 ابحث عن صنف..." class="search-input" onkeyup="filterCategories()" style="flex: 1; min-width: 250px;">
+                <div class="view-toggle">
+                    <button class="view-btn active" title="عرض شبكي" onclick="toggleView('grid')">⊞</button>
+                    <button class="view-btn" title="عرض قوائمي" onclick="toggleView('list')">≡</button>
+                </div>
+            </div>
+
+            <!-- 5. Categories Display -->
+            <div class="categories-grid" id="categoriesGrid">
+                <p style="text-align: center; grid-column: 1/-1;">جاري التحميل...</p>
+            </div>
+
+            <div class="categories-list hidden" id="categoriesList">
+                <div style="text-align: center; padding: 2rem;">جاري التحميل...</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal للإضافة/التعديل -->
+    <div id="categoryModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeCategoryForm()">&times;</span>
+            <h2 id="categoryFormTitle">إضافة صنف جديد</h2>
+            <form id="categoryForm" onsubmit="saveCategory(event)">
+                <input type="hidden" id="categoryId">
+                <div class="form-group">
+                    <label>اسم الصنف</label>
+                    <input type="text" id="categoryName" required placeholder="مثال: روايات، كتب تاريخية، إلخ">
+                </div>
+                <div class="form-group">
+                    <label>الوصف</label>
+                    <textarea id="categoryDescription" placeholder="أدخل وصف الصنف"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>النوع</label>
+                    <select id="categoryType">
+                        <option value="books">كتب</option>
+                        <option value="stationery">أدوات مكتبية</option>
+                        <option value="toys">ألعاب تعليمية</option>
+                        <option value="magazines">مجلات</option>
+                        <option value="other">أخرى</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>اللون (للعرض)</label>
+                    <div class="color-input-wrapper">
+                        <input type="color" id="categoryColor" value="#3498db">
+                        <span id="colorCode">#3498db</span>
+                    </div>
+                </div>
+                <div class="form-buttons">
+                    <button type="submit" class="btn btn-success">حفظ</button>
+                    <button type="button" onclick="closeCategoryForm()" class="btn btn-secondary">إلغاء</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <p>&copy; 2026 نظام إدارة المكتبة - جميع الحقوق محفوظة</p>
+    </footer>
+
+    <script src="app.js"></script>
+    <script src="storage.js"></script>
+    <script src="lang.js"></script>
+    <script src="auth.js"></script>
+    <script>
+        let allCategories = [];
+        let currentView = 'grid';
+
+        document.addEventListener('DOMContentLoaded', () => {
+            checkPageAccess(['manage_categories', 'edit_categories']);
+            addUserBar();
+            loadCategories();
+            updateStats();
+            
+            // Update color code when color changes
+            document.getElementById('categoryColor').addEventListener('change', (e) => {
+                document.getElementById('colorCode').textContent = e.target.value;
+            });
+        });
+
+        function updateStats() {
+            const categories = JSON.parse(localStorage.getItem('categories')) || [];
+            const items = JSON.parse(localStorage.getItem('items')) || [];
+
+            let totalBooks = 0;
+            let totalValue = 0;
+
+            categories.forEach(cat => {
+                const catItems = items.filter(i => i.category === cat.name);
+                totalBooks += catItems.length;
+                catItems.forEach(item => {
+                    totalValue += item.price * item.quantity;
+                });
+            });
+
+            document.getElementById('totalCategories').textContent = categories.length;
+            document.getElementById('totalBooks').textContent = totalBooks;
+            document.getElementById('totalValue').textContent = totalValue.toFixed(2) + ' ج.م';
+            document.getElementById('avgBooks').textContent = categories.length > 0 ? (totalBooks / categories.length).toFixed(0) : '0';
+        }
+
+        function loadCategories() {
+            const categories = JSON.parse(localStorage.getItem('categories')) || [];
+            const items = JSON.parse(localStorage.getItem('items')) || [];
+            allCategories = categories;
+
+            // Load grid view
+            const grid = document.getElementById('categoriesGrid');
+            const list = document.getElementById('categoriesList');
+            
+            grid.innerHTML = '';
+            list.innerHTML = '';
+
+            if (categories.length === 0) {
+                grid.innerHTML = '<p style="text-align: center; grid-column: 1/-1; padding: 40px;">لا توجد أصناف حتى الآن. قم بإضافة صنف جديد 👈</p>';
+                list.innerHTML = '<p style="text-align: center; padding: 40px;">لا توجد أصناف حتى الآن. قم بإضافة صنف جديد 👈</p>';
+                return;
+            }
+
+            categories.forEach(category => {
+                const catItems = items.filter(item => item.category === category.name);
+                const itemsCount = catItems.length;
+                let categoryValue = 0;
+                catItems.forEach(item => {
+                    categoryValue += item.price * item.quantity;
+                });
+
+                // Grid view
+                const gridDiv = document.createElement('div');
+                gridDiv.className = 'category-card';
+                gridDiv.style.borderTop = `5px solid ${category.color}`;
+                gridDiv.innerHTML = `
+                    <div class="category-header" style="background-color: ${category.color}20">
+                        <h3>${category.name}</h3>
+                        <small style="color: #999;">${category.type || 'كتب'}</small>
+                    </div>
+                    <div class="category-body">
+                        <p>${category.description || 'بدون وصف'}</p>
+                        <div class="category-stats">
+                            <div class="stat">
+                                <span class="stat-label">عدد الكتب</span>
+                                <span class="stat-value">${itemsCount}</span>
+                            </div>
+                            <div class="stat">
+                                <span class="stat-label">القيمة</span>
+                                <span class="stat-value" style="font-size: 0.9rem;">${categoryValue.toFixed(0)} ج.م</span>
+                            </div>
+                            <div class="stat">
+                                <span class="stat-label">التاريخ</span>
+                                <span class="stat-value" style="font-size: 0.75rem;">${new Date(category.dateAdded).toLocaleDateString('ar-SA')}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="category-actions">
+                        <button onclick="editCategory('${category.id}')" class="btn btn-small btn-primary">✏️ تعديل</button>
+                        <button onclick="deleteCategory('${category.id}')" class="btn btn-small btn-danger">🗑️ حذف</button>
+                    </div>
+                `;
+                grid.appendChild(gridDiv);
+
+                // List view
+                const listDiv = document.createElement('div');
+                listDiv.className = 'category-row';
+                listDiv.innerHTML = `
+                    <div class="category-row-info">
+                        <div class="category-row-name" style="color: ${category.color}">■ ${category.name}</div>
+                        <div class="category-row-desc">${category.description || 'بدون وصف'}</div>
+                        <div class="category-row-stats">
+                            📚 ${itemsCount} كتاب | 💰 ${categoryValue.toFixed(2)} ج.م | 🏷️ ${category.type || 'كتب'} | 📅 ${new Date(category.dateAdded).toLocaleDateString('ar-SA')}
+                        </div>
+                    </div>
+                    <div class="category-actions" style="min-width: auto;">
+                        <button onclick="editCategory('${category.id}')" class="btn btn-small btn-primary">✏️</button>
+                        <button onclick="deleteCategory('${category.id}')" class="btn btn-small btn-danger">🗑️</button>
+                    </div>
+                `;
+                list.appendChild(listDiv);
+            });
+        }
+
+        function filterCategories() {
+            const searchTerm = document.getElementById('searchCategory').value.toLowerCase();
+            const grid = document.getElementById('categoriesGrid');
+            const list = document.getElementById('categoriesList');
+            const items = JSON.parse(localStorage.getItem('items')) || [];
+
+            const filtered = allCategories.filter(cat =>
+                cat.name.toLowerCase().includes(searchTerm) ||
+                (cat.description && cat.description.toLowerCase().includes(searchTerm))
+            );
+
+            grid.innerHTML = '';
+            list.innerHTML = '';
+
+            if (filtered.length === 0) {
+                const emptyMsg = '<p style="text-align: center; padding: 2rem;">لا توجد نتائج</p>';
+                grid.innerHTML = emptyMsg;
+                list.innerHTML = emptyMsg;
+                return;
+            }
+
+            filtered.forEach(category => {
+                const catItems = items.filter(item => item.category === category.name);
+                const itemsCount = catItems.length;
+                let categoryValue = 0;
+                catItems.forEach(item => {
+                    categoryValue += item.price * item.quantity;
+                });
+
+                // Grid view
+                const gridDiv = document.createElement('div');
+                gridDiv.className = 'category-card';
+                gridDiv.style.borderTop = `5px solid ${category.color}`;
+                gridDiv.innerHTML = `
+                    <div class="category-header" style="background-color: ${category.color}20">
+                        <h3>${category.name}</h3>
+                        <small style="color: #999;">${category.type || 'كتب'}</small>
+                    </div>
+                    <div class="category-body">
+                        <p>${category.description || 'بدون وصف'}</p>
+                        <div class="category-stats">
+                            <div class="stat">
+                                <span class="stat-label">عدد الكتب</span>
+                                <span class="stat-value">${itemsCount}</span>
+                            </div>
+                            <div class="stat">
+                                <span class="stat-label">القيمة</span>
+                                <span class="stat-value" style="font-size: 0.9rem;">${categoryValue.toFixed(0)} ج.م</span>
+                            </div>
+                            <div class="stat">
+                                <span class="stat-label">التاريخ</span>
+                                <span class="stat-value" style="font-size: 0.75rem;">${new Date(category.dateAdded).toLocaleDateString('ar-SA')}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="category-actions">
+                        <button onclick="editCategory('${category.id}')" class="btn btn-small btn-primary">✏️ تعديل</button>
+                        <button onclick="deleteCategory('${category.id}')" class="btn btn-small btn-danger">🗑️ حذف</button>
+                    </div>
+                `;
+                grid.appendChild(gridDiv);
+
+                // List view
+                const listDiv = document.createElement('div');
+                listDiv.className = 'category-row';
+                listDiv.innerHTML = `
+                    <div class="category-row-info">
+                        <div class="category-row-name" style="color: ${category.color}">■ ${category.name}</div>
+                        <div class="category-row-desc">${category.description || 'بدون وصف'}</div>
+                        <div class="category-row-stats">
+                            📚 ${itemsCount} كتاب | 💰 ${categoryValue.toFixed(2)} ج.م | 🏷️ ${category.type || 'كتب'} | 📅 ${new Date(category.dateAdded).toLocaleDateString('ar-SA')}
+                        </div>
+                    </div>
+                    <div class="category-actions" style="min-width: auto;">
+                        <button onclick="editCategory('${category.id}')" class="btn btn-small btn-primary">✏️</button>
+                        <button onclick="deleteCategory('${category.id}')" class="btn btn-small btn-danger">🗑️</button>
+                    </div>
+                `;
+                list.appendChild(listDiv);
+            });
+        }
+
+        function toggleView(view) {
+            currentView = view;
+            const grid = document.getElementById('categoriesGrid');
+            const list = document.getElementById('categoriesList');
+            const buttons = document.querySelectorAll('.view-btn');
+
+            buttons.forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+
+            if (view === 'grid') {
+                grid.classList.remove('hidden');
+                list.classList.add('hidden');
+            } else {
+                grid.classList.add('hidden');
+                list.classList.remove('hidden');
+            }
+        }
+
+        function sortCategories() {
+            allCategories.sort((a, b) => a.name.localeCompare(b.name, 'ar'));
+            let categories = JSON.parse(localStorage.getItem('categories')) || [];
+            categories.sort((a, b) => a.name.localeCompare(b.name, 'ar'));
+            localStorage.setItem('categories', JSON.stringify(categories));
+            loadCategories();
+            alert('✓ تم الترتيب الأبجدي');
+        }
+
+        function exportCategories() {
+            const categories = JSON.parse(localStorage.getItem('categories')) || [];
+            const exportData = {
+                exportDate: new Date().toISOString(),
+                totalCategories: categories.length,
+                categories: categories
+            };
+
+            const dataStr = JSON.stringify(exportData, null, 2);
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `categories_${new Date().getTime()}.json`;
+            document.body.appendChild(a);
+            a.click();
+            window.URL.revokeObjectURL(url);
+            document.body.removeChild(a);
+            alert('✓ تم تصدير الأصناف بنجاح');
+        }
+
+        function importCategories(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    
+                    if (confirm(`سيتم استيراد ${data.categories.length} صنف. هل تريد المتابعة؟`)) {
+                        const shouldReplace = confirm('هل تريد استبدال البيانات الحالية؟ (إلغاء = دمج البيانات)');
+                        
+                        let currentCategories = shouldReplace ? [] : JSON.parse(localStorage.getItem('categories')) || [];
+                        
+                        data.categories.forEach(category => {
+                            const exists = currentCategories.find(c => c.name === category.name);
+                            if (!exists) {
+                                currentCategories.push({
+                                    ...category,
+                                    id: category.id || Date.now().toString()
+                                });
+                            }
+                        });
+
+                        localStorage.setItem('categories', JSON.stringify(currentCategories));
+                        loadCategories();
+                        updateStats();
+                        alert('✓ تم استيراد الأصناف بنجاح');
+                    }
+                } catch (error) {
+                    alert('❌ خطأ في الملف: ' + error.message);
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function openAddCategoryForm() {
+            document.getElementById('categoryId').value = '';
+            document.getElementById('categoryForm').reset();
+            document.getElementById('categoryColor').value = '#3498db';
+            document.getElementById('colorCode').textContent = '#3498db';
+            document.getElementById('categoryType').value = 'books';
+            document.getElementById('categoryFormTitle').textContent = 'إضافة صنف جديد';
+            document.getElementById('categoryModal').style.display = 'block';
+        }
+
+        function editCategory(id) {
+            const categories = JSON.parse(localStorage.getItem('categories')) || [];
+            const category = categories.find(c => c.id === id);
+
+            if (category) {
+                document.getElementById('categoryId').value = category.id;
+                document.getElementById('categoryName').value = category.name;
+                document.getElementById('categoryDescription').value = category.description || '';
+                document.getElementById('categoryColor').value = category.color || '#3498db';
+                document.getElementById('colorCode').textContent = category.color || '#3498db';
+                document.getElementById('categoryType').value = category.type || 'books';
+                document.getElementById('categoryFormTitle').textContent = 'تعديل الصنف';
+                document.getElementById('categoryModal').style.display = 'block';
+            }
+        }
+
+        function saveCategory(e) {
+            e.preventDefault();
+            let categories = JSON.parse(localStorage.getItem('categories')) || [];
+
+            const categoryId = document.getElementById('categoryId').value;
+            const formData = {
+                name: document.getElementById('categoryName').value,
+                description: document.getElementById('categoryDescription').value,
+                color: document.getElementById('categoryColor').value,
+                type: document.getElementById('categoryType').value
+            };
+
+            if (categoryId) {
+                const category = categories.find(c => c.id === categoryId);
+                if (category) {
+                    Object.assign(category, formData);
+                }
+                logActivity('update_category', `تحديث صنف: ${formData.name}`, { categoryId, categoryName: formData.name });
+            } else {
+                categories.push({
+                    id: Date.now().toString(),
+                    ...formData,
+                    dateAdded: new Date().toISOString()
+                });
+                logActivity('create_category', `إنشاء صنف: ${formData.name}`, { categoryName: formData.name });
+            }
+
+            localStorage.setItem('categories', JSON.stringify(categories));
+            closeCategoryForm();
+            loadCategories();
+            updateStats();
+        }
+
+        function deleteCategory(id) {
+            const categories = JSON.parse(localStorage.getItem('categories')) || [];
+            const category = categories.find(c => c.id === id);
+            const items = JSON.parse(localStorage.getItem('items')) || [];
+            const itemsCount = items.filter(item => item.category === category.name).length;
+
+            if (itemsCount > 0) {
+                alert(`⚠️ لا يمكن حذف هذا الصنف. يوجد ${itemsCount} كتب تابع له.`);
+                return;
+            }
+
+            if (confirm('هل أنت متأكد من حذف هذا الصنف؟')) {
+                const filtered = categories.filter(c => c.id !== id);
+                localStorage.setItem('categories', JSON.stringify(filtered));
+                if (category) {
+                    logActivity('delete_category', `حذف صنف: ${category.name}`, { categoryId: id, categoryName: category.name });
+                }
+                loadCategories();
+                updateStats();
+            }
+        }
+
+        function closeCategoryForm() {
+            document.getElementById('categoryModal').style.display = 'none';
+        }
+
+        window.onclick = function(event) {
+            const modal = document.getElementById('categoryModal');
+            if (event.target == modal) {
+                modal.style.display = 'none';
+            }
+        }
+    </script>
+</body>
+</html>
